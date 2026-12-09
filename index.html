@@ -3,225 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Loek Jorna — Bouldercontent, lifestyle en tech</title>
-  <meta name="description" content="Loek Jorna (23) maakt bouldercontent, lifestyle en een beetje tech voor 84K+ volgers. Werkte samen met Logitech, Flexispot en Boulderhal Sterk, en is ambassadeur van Klimwinkel.">
-  <meta property="og:title" content="Loek Jorna — Bouldercontent, lifestyle en tech">
-  <meta property="og:image" content="assets/img/hero.jpg">
-  <meta name="theme-color" content="#0a0505">
+  <title>Loek Jorna — Creative &amp; videograaf</title>
+  <meta name="description" content="Loek Jorna is een creative met een camera. Brand films, commercials en korte films: hij denkt mee en maakt het.">
+  <meta property="og:title" content="Loek Jorna — Creative &amp; videograaf">
+  <meta property="og:description" content="Brand films, commercials en korte films. Ik denk mee en maak het.">
+  <meta property="og:image" content="https://loekjorna.nl/assets/img/films/og.jpg">
+  <meta name="theme-color" content="#0b1a2e">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=12">
-  <script>
-    // Verberg de hero heel even tot de intro start (max. 3 sec, voor de zekerheid)
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.documentElement.classList.add('intro');
-      setTimeout(() => document.documentElement.classList.remove('intro'), 3000);
-    }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=32">
 </head>
-<body>
-
-  <!-- ===== NAVIGATIE ===== -->
-  <header class="nav">
-    <a href="#top" class="nav__logo" aria-label="Loek Jorna, naar boven">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(28 12 12)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="5"/><path d="M17 8.5 13.5 11"/></g></svg>
-      Loek Jorna
-    </a>
-    <nav class="nav__links" aria-label="Hoofdmenu">
-      <a href="#over">Over mij</a>
-      <a href="#niche">Niche</a>
-      <a href="#merken">Merken</a>
-      <a href="#instagram">Instagram</a>
-    </nav>
-    <a href="#contact" class="btn btn--light btn--small">Contact</a>
-  </header>
-
-  <main id="top">
-
-    <!-- ===== HERO ===== -->
-    <section class="hero">
-      <div class="hero__glow" aria-hidden="true"></div>
-
-      <div class="hero__center">
-        <h1 class="hero__title">Loek Jorna</h1>
-        <!-- Uitgeknipte foto: Loek reikt omhoog, het "object" dat binnenglijdt -->
-        <img class="hero__cutout" src="assets/img/loek-cutout.webp" alt="Loek reikt omhoog naar een greep" width="945" height="940" fetchpriority="high">
-      </div>
-
-      <div class="hero__intro">
-        <p class="hero__lead">Bouldercontent, lifestyle en een beetje tech.<br>Eerlijk, creatief en altijd in beweging.</p>
-        <div class="hero__actions">
-          <a href="#contact" class="btn btn--light">Werk met mij samen</a>
-          <a href="#instagram" class="btn btn--ghost">Bekijk mijn content</a>
+<body data-page="werk">
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-t">
+      <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="assets/img/films/showreel-poster.webp" aria-hidden="true">
+        <source src="assets/video/showreel-loop.mp4" type="video/mp4">
+      </video>
+      <div class="hero__inner">
+        <p class="label hero__label" data-hero="label">Creative · Videograaf</p>
+        <h1 class="hero__title" id="hero-t" data-hero="title">Creative met een camera.</h1>
+        <div class="hero__row">
+          <span class="hero__sub" data-hero="sub">Ik denk mee, bedenk en film. Van eerste idee tot laatste montage.</span>
+          <a href="#werk" class="hero__cta">Bekijk werk ↓</a>
         </div>
       </div>
-
-      <div class="hero__bottom">
-        <dl class="hero__stats" id="bereik">
-          <div class="stat"><dt class="stat__num" data-count="84" data-suffix="K+">84K+</dt><dd>Volgers totaal</dd></div>
-          <div class="stat"><dt class="stat__num" data-count="4" data-suffix="M+">4M+</dt><dd>Likes op TikTok</dd></div>
-          <div class="stat"><dt class="stat__num" data-count="80.3" data-decimals="1" data-suffix="K">80,3K</dt><dd>TikTok-volgers</dd></div>
-        </dl>
-        <a class="hero__card" href="https://www.instagram.com/loekjorna/reels/" target="_blank" rel="noopener">
-          <img src="assets/img/hal-klimmen.jpg" alt="Loek klimt in de boulderhal" width="1200" height="1600">
-          <span class="hero__card-text"><strong>Nieuwste reels</strong><span>Op Instagram en TikTok →</span></span>
-        </a>
-      </div>
     </section>
 
-    <!-- ===== OVER MIJ ===== -->
-    <section id="over" class="about">
-      <div class="about__media">
-        <img src="assets/img/hal-klimmen.jpg" alt="Loek klimt op een gele wand in de boulderhal" width="1200" height="1600" loading="lazy">
-      </div>
-      <div class="about__text">
-        <h2>Over mij</h2>
-        <p class="about__lede">Ik ben Loek Jorna, 23 jaar, en ik maak al mijn hele leven video's. Sinds mijn tiende klim en boulder ik.</p>
-        <p>Ik daag mezelf graag creatief uit, en met mijn video's wil ik mensen inspireren om ook die eerste greep te pakken. Vooral jongeren wil ik laten zien dat ze trots mogen zijn op wat ze zelf maken.</p>
-        <ul class="about__facts">
-          <li>23 jaar</li>
-          <li>Klimt sinds zijn 10e</li>
-          <li>Nederland</li>
-          <li>Ambassadeur Klimwinkel</li>
-        </ul>
-        <blockquote class="about__quote">
-          <p>“Every child is an artist. The problem is how to remain an artist once we grow up.”</p>
-          <cite>Pablo Picasso</cite>
-        </blockquote>
-      </div>
-    </section>
-
-    <!-- ===== NICHE ===== -->
-    <section id="niche" class="niche">
-      <div class="section-head">
-        <h2>Mijn niche</h2>
-        <p>Drie werelden die samenkomen in mijn content.</p>
-      </div>
-      <div class="niche__grid">
-        <article class="niche__card">
-          <img src="assets/img/hal-1.jpg" alt="Boulderwanden in de hal" width="1600" height="1200" loading="lazy">
-          <div class="niche__body">
-            <h3>Bouldercontent</h3>
-            <p>Klimmen zoals het echt gaat: tips, fails, sends en alles daartussen.</p>
-            <ul><li>Sends en fails</li><li>Techniek en tips</li><li>Klimvragen</li><li>Gear reviews</li></ul>
-          </div>
-        </article>
-        <article class="niche__card">
-          <img src="assets/img/straat.jpg" alt="Loek op straat met een tas" width="1200" height="1600" loading="lazy">
-          <div class="niche__body">
-            <h3>Lifestyle</h3>
-            <p>Het leven rond het klimmen, met een creatieve blik.</p>
-            <ul><li>Mijn dag</li><li>Creatieve projecten</li><li>Klimtrips</li><li>Community</li></ul>
-          </div>
-        </article>
-        <article class="niche__card">
-          <img src="assets/img/portret.jpg" alt="Portret van Loek" width="600" height="900" loading="lazy">
-          <div class="niche__body">
-            <h3>Tech</h3>
-            <p>De spullen waarmee ik maak wat je ziet.</p>
-            <ul><li>Setup en werkplek</li><li>Filmen en editen</li><li>Gadgets</li><li>Ergonomie</li></ul>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- ===== MERKEN ===== -->
-    <section id="merken" class="brands">
-      <div class="section-head">
-        <h2>Gewerkt met</h2>
-        <p>Merken en hallen waarmee ik samenwerkte.</p>
-      </div>
-      <div class="brands__grid">
-        <div class="brand"><img src="assets/logos/logitech.svg" alt="Logitech" class="logo logo--logitech"></div>
-        <div class="brand"><img src="assets/logos/flexispot.png" alt="Flexispot" class="logo logo--flexispot"></div>
-        <div class="brand"><img src="assets/logos/sterk.svg" alt="Boulderhal Sterk" class="logo logo--sterk"></div>
-        <div class="brand"><img src="assets/logos/klimwinkel.webp" alt="Klimwinkel" class="logo logo--klimwinkel"><span class="brand__tag">Ambassadeur</span></div>
-      </div>
-    </section>
-
-    <!-- ===== INSTAGRAM ===== -->
-    <section id="instagram" class="insta">
-      <div class="section-head">
-        <h2>Op Instagram</h2>
-        <a class="link" href="https://www.instagram.com/loekjorna/" target="_blank" rel="noopener">@loekjorna →</a>
-      </div>
-      <!-- De posts worden gevuld door js/main.js (zie POSTS bovenaan dat bestand) -->
-      <div class="insta__grid" id="posts-grid"></div>
-    </section>
-
-    <!-- ===== CONTACT ===== -->
-    <section id="contact" class="contact">
-      <div class="contact__panel">
-        <div class="contact__intro">
-          <h2>Laten we samen iets maken.</h2>
-          <p>Een merk, een hal of een idee dat bij klimmers past? Vul het formulier in, ik reageer meestal binnen een paar dagen.</p>
-          <div class="contact__direct">
-            <span>Liever direct?</span>
-            <a class="link" href="mailto:loekjornamarketing@gmail.com">loekjornamarketing@gmail.com</a>
-            <a class="link" href="https://www.instagram.com/loekjorna/" target="_blank" rel="noopener">Instagram</a>
-            <a class="link" href="https://www.tiktok.com/@loek.jorna" target="_blank" rel="noopener">TikTok</a>
-          </div>
-        </div>
-
-        <!-- Contactformulier: FormSubmit stuurt elk bericht naar loekjornamarketing@gmail.com -->
-        <form class="form" id="contact-form" action="https://formsubmit.co/loekjornamarketing@gmail.com" method="POST">
-          <input type="hidden" name="_subject" value="Nieuw bericht via loekjorna.nl">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_captcha" value="false">
-          <input type="hidden" name="_next" value="https://loekjorna.nl/#bedankt">
-          <!-- Valstrik voor spambots: echte bezoekers zien dit veld niet -->
-          <input type="text" name="_honey" class="form__honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-          <div class="form__row">
-            <label class="field">
-              <span>Naam</span>
-              <input type="text" name="naam" autocomplete="name" required>
-            </label>
-            <label class="field">
-              <span>E-mail</span>
-              <input type="email" name="email" autocomplete="email" required>
-            </label>
-          </div>
-          <div class="form__row">
-            <label class="field">
-              <span>Bedrijf of merk <em>(optioneel)</em></span>
-              <input type="text" name="bedrijf" autocomplete="organization">
-            </label>
-            <label class="field">
-              <span>Waarover?</span>
-              <select name="onderwerp">
-                <option>Samenwerking of sponsoring</option>
-                <option>Gear review</option>
-                <option>Boulderhal of event</option>
-                <option>Iets anders</option>
-              </select>
-            </label>
-          </div>
-          <label class="field">
-            <span>Bericht</span>
-            <textarea name="bericht" rows="5" required></textarea>
-          </label>
-          <button type="submit" class="btn btn--light form__submit">Verstuur bericht</button>
-          <p class="form__status" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-    </section>
-
+    <div class="work-head" id="werk">
+      <h2 class="label">Geselecteerd werk</h2>
+      <p class="label work-head__count"></p>
+    </div>
+    <!-- De tegels komen uit data/projects.js -->
+    <div class="work"></div>
   </main>
-
-  <footer class="footer">
-    <p>Bouldercontent door Loek Jorna</p>
-    <p>© <span id="year">2026</span></p>
-  </footer>
-
-  <script src="js/vendor/gsap.min.js"></script>
-  <script src="js/vendor/ScrollTrigger.min.js"></script>
-  <script src="js/vendor/SplitText.min.js"></script>
-  <script src="js/main.js?v=12"></script>
-  <script src="js/animations.js?v=12"></script>
+  <script src="data/projects.js?v=32"></script>
+  <script src="js/site.js?v=32"></script>
 </body>
 </html>

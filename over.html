@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Over & contact — Loek Jorna</title>
+  <meta name="description" content="Loek Jorna is een creative met een camera. Brand films, commercials en korte films: hij denkt mee en maakt het.">
+  <meta property="og:title" content="Loek Jorna — Creative &amp; videograaf">
+  <meta property="og:description" content="Brand films, commercials en korte films. Ik denk mee en maak het.">
+  <meta property="og:image" content="https://loekjorna.nl/assets/img/films/og.jpg">
+  <meta name="theme-color" content="#0b1a2e">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=32">
+</head>
+<body data-page="over">
+  <main id="main" class="about">
+    <section class="about__intro">
+      <figure class="about__photo">
+        <img src="assets/img/stills/hku-introductie-2.webp" alt="Still uit Loeks introductiefilm">
+      </figure>
+      <div class="about__text">
+        <h1 class="label">Over</h1>
+        <p class="about__bio">Loek Jorna is een creative met een camera. Hij denkt mee over projecten en maakt beelden voor merken, artiesten en eigen verhalen: van brand films en campagnes tot korte films en experimenten met licht.</p>
+        <p class="about__bio">Concept, regie, camera, montage en kleur in één hand. Daardoor blijft het idee van het eerste moodboard tot de laatste grade overeind. Werkte onder meer voor Fattorino, Flamboyant, GlasUp en Logitech.</p>
+
+        <ul class="about__facts">
+          <li><span>Rol</span>Creative direction · Regie · Camera · Montage · Kleur</li>
+          <li><span>Werk</span>Brand films · Commercials · Short films · Social</li>
+          <li><span>Bereik</span>84K+ volgers · 4M+ likes op TikTok</li>
+          <li><span>Mail</span><a href="mailto:loekjornamarketing@gmail.com">loekjornamarketing@gmail.com</a></li>
+          <li><span>Basis</span>Nederland</li>
+        </ul>
+        <p class="about__social">
+          <a href="https://www.instagram.com/loekjorna/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.tiktok.com/@loek.jorna" target="_blank" rel="noopener">TikTok</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="clients" aria-labelledby="clients-t">
+      <h2 class="label" id="clients-t">Gewerkt met</h2>
+      <div class="clients__row">
+        <span class="clients__word">Fattorino</span>
+        <span class="clients__word">Flamboyant</span>
+        <span class="clients__word">GlasUp</span>
+        <img src="assets/logos/logitech.svg" alt="Logitech">
+        <img src="assets/logos/flexispot.png" alt="Flexispot">
+        <img src="assets/logos/sterk.svg" alt="Boulderhal Sterk">
+        <img src="assets/logos/klimwinkel.webp" alt="Klimwinkel (ambassadeur)">
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-t">
+      <div class="contact__head">
+        <h2 class="label">Contact</h2>
+        <p class="contact__title" id="contact-t">Een merk, een hal of een verhaal dat verteld moet worden? Laten we iets maken.</p>
+      </div>
+
+      <!-- FormSubmit stuurt elk bericht naar loekjornamarketing@gmail.com -->
+      <form class="form" id="contact-form" action="https://formsubmit.co/loekjornamarketing@gmail.com" method="POST">
+        <input type="hidden" name="_subject" value="Nieuw bericht via loekjorna.nl">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="text" name="_honey" class="form__honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="field"><span>Naam</span><input type="text" name="naam" autocomplete="name" required></label>
+        <label class="field"><span>E-mail</span><input type="email" name="email" autocomplete="email" required></label>
+        <label class="field"><span>Bedrijf of merk (optioneel)</span><input type="text" name="bedrijf" autocomplete="organization"></label>
+        <label class="field"><span>Waarover?</span>
+          <select name="onderwerp">
+            <option>Brand film of commercial</option>
+            <option>Creative direction / concept</option>
+            <option>Muziekvideo of kort verhaal</option>
+            <option>Social content</option>
+            <option>Samenwerking of sponsoring</option>
+            <option>Boulderhal of event</option>
+            <option>Iets anders</option>
+          </select>
+        </label>
+        <label class="field field--full"><span>Bericht</span><textarea name="bericht" rows="5" required></textarea></label>
+        <div class="field--full form__end">
+          <button type="submit" class="form__submit">Verstuur →</button>
+          <p class="form__status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script src="data/projects.js?v=32"></script>
+  <script src="js/site.js?v=32"></script>
+</body>
+</html>

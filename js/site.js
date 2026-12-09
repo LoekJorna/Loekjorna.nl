@@ -1,0 +1,333 @@
+/* Loek Jorna — gedeelde code voor alle pagina's */
+(() => {
+  const CONTACT = {
+    email: 'loekjornamarketing@gmail.com',
+    instagram: 'https://www.instagram.com/loekjorna/',
+    tiktok: 'https://www.tiktok.com/@loek.jorna'
+  };
+  const ALL = window.PROJECTS || [];
+  const P = ALL.filter(p => !p.hidden); // zichtbaar op Werk
+  const page = document.body.dataset.page;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touch = matchMedia('(hover: none)').matches;
+  const pad = n => String(n).padStart(2, '0');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------- Header + footer ---------- */
+  const nav = [
+    ['werk', 'index.html', 'Werk'],
+    ['archief', 'archive.html', 'Archief'],
+    ['over', 'over.html', 'Over'],
+    ['contact', 'over.html#contact', 'Contact']
+  ];
+  const active = page === 'project' ? 'werk' : page;
+  document.body.insertAdjacentHTML('afterbegin', `
+    <a class="skip" href="#main">Naar inhoud</a>
+    <header class="top">
+      <a href="index.html" class="logo" aria-label="Loek Jorna, naar Werk">LOEK<span>/</span>JORNA</a>
+      <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav class="nav" id="nav">
+        ${nav.map(([k, h, l]) => `<a href="${h}" class="nav__link${k === active ? ' is-active' : ''}">${l}</a>`).join('')}
+      </nav>
+    </header>`);
+  document.body.insertAdjacentHTML('beforeend', `
+    <footer class="foot">
+      <span>© ${new Date().getFullYear()} · Creative met een camera</span>
+      <span class="foot__links">
+        <a href="mailto:${CONTACT.email}">Email</a>
+        <a href="${CONTACT.instagram}" target="_blank" rel="noopener">Instagram</a>
+        <a href="${CONTACT.tiktok}" target="_blank" rel="noopener">TikTok</a>
+      </span>
+    </footer>`);
+
+  const btn = document.querySelector('.menu-btn');
+  btn.addEventListener('click', () => {
+    const open = document.body.classList.toggle('menu-open');
+    btn.setAttribute('aria-expanded', open);
+    btn.textContent = open ? 'Sluit' : 'Menu';
+  });
+  document.querySelectorAll('.nav__link').forEach(a => a.addEventListener('click', () => {
+    document.body.classList.remove('menu-open');
+    btn.setAttribute('aria-expanded', false);
+    btn.textContent = 'Menu';
+  }));
+
+  /* ---------- Zachte paginaovergang ---------- */
+  requestAnimationFrame(() => document.body.classList.add('is-ready'));
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (!a || reduced || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname === location.pathname || a.hasAttribute('data-lb')) return;
+    e.preventDefault();
+    document.body.classList.remove('is-ready');
+    setTimeout(() => (location.href = a.href), 280);
+  });
+  addEventListener('pageshow', e => e.persisted && document.body.classList.add('is-ready'));
+
+  /* ---------- Lightbox (projectstills + archief) ---------- */
+  let lbList = [], lbIdx = 0, lbEl;
+  function lightbox(list, i) {
+    lbList = list; lbIdx = i;
+    if (!lbEl) {
+      document.body.insertAdjacentHTML('beforeend', `
+        <div class="lb" role="dialog" aria-modal="true" aria-label="Beeld vergroot">
+          <img class="lb__img" alt="">
+          <button class="lb__btn lb__close" aria-label="Sluiten">Sluit ✕</button>
+          <button class="lb__btn lb__prev" aria-label="Vorige">←</button>
+          <button class="lb__btn lb__next" aria-label="Volgende">→</button>
+          <span class="lb__count"></span>
+        </div>`);
+      lbEl = document.querySelector('.lb');
+      lbEl.addEventListener('click', e => { if (e.target === lbEl) closeLb(); });
+      lbEl.querySelector('.lb__close').onclick = closeLb;
+      lbEl.querySelector('.lb__prev').onclick = () => stepLb(-1);
+      lbEl.querySelector('.lb__next').onclick = () => stepLb(1);
+      addEventListener('keydown', e => {
+        if (!lbEl.classList.contains('is-open')) return;
+        if (e.key === 'Escape') closeLb();
+        if (e.key === 'ArrowLeft') stepLb(-1);
+        if (e.key === 'ArrowRight') stepLb(1);
+      });
+    }
+    showLb();
+    lbEl.classList.add('is-open');
+    lbEl.querySelector('.lb__close').focus();
+  }
+  function showLb() {
+    lbEl.querySelector('.lb__img').src = lbList[lbIdx];
+    lbEl.querySelector('.lb__count').textContent = `${pad(lbIdx + 1)} / ${pad(lbList.length)}`;
+  }
+  function stepLb(d) { lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLb(); }
+  function closeLb() { lbEl.classList.remove('is-open'); }
+
+  /* ---------- Hover-previews (video speelt bij hover / in beeld op mobiel) ---------- */
+  function wirePreview(tile) {
+    const v = tile.querySelector('video');
+    if (!v) return;
+    const play = () => {
+      if (!v.src) v.src = v.dataset.src;
+      v.play().then(() => tile.classList.add('is-playing')).catch(() => {});
+    };
+    const stop = () => { tile.classList.remove('is-playing'); v.pause(); };
+    if (touch) {
+      new IntersectionObserver(([en]) => (en.intersectionRatio > 0.6 ? play() : stop()), { threshold: [0, 0.6] }).observe(tile);
+    } else {
+      tile.addEventListener('mouseenter', play);
+      tile.addEventListener('mouseleave', stop);
+      tile.addEventListener('focusin', play);
+      tile.addEventListener('focusout', stop);
+    }
+  }
+
+  /* ---------- WERK: mozaïekgrid ---------- */
+  function renderWork() {
+    const grid = document.querySelector('.work');
+    const cnt = document.querySelector('.work-head__count');
+    if (cnt) cnt.textContent = `${pad(P.length)} projecten · ${[...new Set(P.map(p => p.category))].slice(0, 4).join(' · ')}`;
+    grid.innerHTML = P.map((p, i) => `
+      <article class="tile" style="--d:${i * 70}ms">
+        <a href="project.html?id=${p.id}" class="tile__media" aria-label="${esc(p.title)} bekijken">
+          <img src="${p.cover}" alt="" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'}>
+          ${reduced ? '' : `<video muted loop playsinline preload="none" data-src="${p.preview}"></video>`}
+        </a>
+        <div class="tile__cap">
+          <span class="tile__no">${pad(i + 1)}</span>
+          <div>
+            <h2 class="tile__title"><a href="project.html?id=${p.id}">${esc(p.title)}</a></h2>
+            <p class="tile__meta">${esc(p.category)} · ${p.year}</p>
+          </div>
+        </div>
+      </article>`).join('');
+
+    /* Plaatsing in blokken van 6 (groot / klein / klein / groot / klein / klein), elk blok gespiegeld. */
+    const tiles = [...grid.children];
+    const place = (el, c, cs, r, rs) => {
+      el.style.gridColumn = `${c} / span ${cs}`;
+      el.style.gridRow = `${r} / span ${rs}`;
+      el.classList.toggle('tile--big', cs > 1);
+    };
+    let row = 1, i = 0, block = 0;
+    while (i < tiles.length) {
+      const left = tiles.length - i, m = block % 2 === 1;
+      const L = m ? 3 : 1, R = m ? 1 : 3; // kolom van groot / klein deel
+      if (left >= 6) {
+        place(tiles[i], L, 2, row, 2);
+        place(tiles[i + 1], R, 1, row, 1);
+        place(tiles[i + 2], R + 1, 1, row, 1);
+        place(tiles[i + 3], R, 2, row + 1, 2);
+        place(tiles[i + 4], L, 1, row + 2, 1);
+        place(tiles[i + 5], L + 1, 1, row + 2, 1);
+        i += 6; row += 3;
+      } else if (left >= 3) {
+        place(tiles[i], L, 2, row, 2);
+        place(tiles[i + 1], R, 2, row, 1);
+        place(tiles[i + 2], R, 2, row + 1, 1);
+        i += 3; row += 2;
+      } else if (left === 2) {
+        place(tiles[i], 1, 2, row, 2);
+        place(tiles[i + 1], 3, 2, row, 2);
+        i += 2; row += 2;
+      } else {
+        place(tiles[i], 1, 4, row, 2);
+        i += 1; row += 2;
+      }
+      block++;
+    }
+    tiles.forEach(wirePreview);
+  }
+
+  /* ---------- PROJECT ---------- */
+  function renderProject() {
+    const id = new URLSearchParams(location.search).get('id');
+    const p = ALL.find(p => p.id === id) || P[0];
+    const L = p.hidden ? ALL : P, idx = L.indexOf(p);
+    if (!p) return;
+    document.title = `${p.title} — Loek Jorna`;
+    const prev = L[(idx - 1 + L.length) % L.length], next = L[(idx + 1) % L.length];
+    const meta = [['Categorie', p.category], ['Jaar', p.year], [p.type === 'foto' ? 'Opdrachtgever' : 'Opdrachtgever', p.client]];
+    if (p.duration) meta.push(['Duur', p.duration]);
+
+    document.querySelector('.project').innerHTML = `
+      <div class="player${p.vertical ? ' player--vertical' : ''}${p.type === 'foto' ? ' player--photo' : ''}">
+        ${p.type === 'film'
+          ? `<video src="${p.video}" poster="${p.cover}" playsinline preload="metadata"></video>
+             <button class="player__play" aria-label="Speel ${esc(p.title)} af"><span>▶</span></button>`
+          : `<img src="${p.cover}" alt="${esc(p.title)}">`}
+      </div>
+
+      <section class="info">
+        <div class="info__main">
+          <h1 class="info__title">${esc(p.title)}</h1>
+          <dl class="info__meta">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+        </div>
+        <p class="info__intro">${esc(p.intro)}</p>
+      </section>
+
+      <section class="credits">
+        <h2 class="label">Credits</h2>
+        <dl>${p.credits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      </section>
+
+      <section class="stills${p.type === 'foto' ? ' stills--photo' : ''}${p.vertical ? ' stills--vertical' : ''}">
+        ${p.stills.map((s, i) => `<a href="${s}" class="still" data-lb="${i}"><img src="${s}" alt="Still ${i + 1} uit ${esc(p.title)}" loading="lazy"></a>`).join('')}
+      </section>
+
+      <nav class="pager" aria-label="Andere projecten">
+        <a href="project.html?id=${prev.id}" class="pager__link"><span class="label">← Vorige</span>${esc(prev.title)}</a>
+        <a href="project.html?id=${next.id}" class="pager__link pager__link--next"><span class="label">Volgende →</span>${esc(next.title)}</a>
+      </nav>`;
+
+    const v = document.querySelector('.player video');
+    if (v) {
+      const b = document.querySelector('.player__play');
+      b.onclick = () => { v.controls = true; v.play(); };
+      v.addEventListener('play', () => document.querySelector('.player').classList.add('is-playing'));
+    }
+    document.querySelectorAll('.still').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault(); lightbox(p.stills, +a.dataset.lb);
+    }));
+  }
+
+  /* ---------- ARCHIEF: versleepbaar canvas ---------- */
+  function renderArchive() {
+    const stage = document.querySelector('.canvas');
+    const world = stage.querySelector('.canvas__world');
+    const imgs = [...new Set([...P.flatMap(p => p.stills), ...(window.ARCHIVE_EXTRA || [])])];
+    // vaste "willekeur" zodat de indeling bij elk bezoek hetzelfde is
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = imgs.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [imgs[i], imgs[j]] = [imgs[j], imgs[i]]; }
+
+    const cols = 9, cellW = 340, cellH = 300;
+    const rows = Math.ceil(imgs.length / cols);
+    const W = cols * cellW, H = rows * cellH;
+    world.style.width = W + 'px';
+    world.style.height = H + 'px';
+    world.innerHTML = imgs.map((src, i) => {
+      const c = i % cols, r = Math.floor(i / cols);
+      const w = 130 + Math.round(rnd() * 120);
+      const x = c * cellW + rnd() * (cellW - w), y = r * cellH + rnd() * (cellH - w * 0.9);
+      const rot = (rnd() * 8 - 4).toFixed(1);
+      return `<button class="card" style="left:${x}px;top:${y}px;width:${w}px;--r:${rot}deg;--d:${(i % 12) * 60}ms" data-i="${i}" aria-label="Beeld ${i + 1} vergroten">
+        <img src="${src}" alt="" loading="lazy" draggable="false"></button>`;
+    }).join('');
+    world.querySelectorAll('img').forEach(im => {
+      const done = () => im.closest('.card').classList.add('is-in');
+      im.complete ? done() : im.addEventListener('load', done);
+    });
+
+    // pannen met slepen + traagheid, of met scrollwiel/trackpad
+    let x = 0, y = 0, vx = 0, vy = 0, down = false, moved = 0, lx = 0, ly = 0, raf;
+    const clamp = () => {
+      const minX = Math.min(0, stage.clientWidth - W - 80), minY = Math.min(0, stage.clientHeight - H - 80);
+      x = Math.max(minX, Math.min(80, x)); y = Math.max(minY, Math.min(80, y));
+    };
+    const draw = () => { clamp(); world.style.transform = `translate3d(${x}px,${y}px,0)`; };
+    x = (stage.clientWidth - W) / 2; y = (stage.clientHeight - H) / 2; draw();
+
+    const glide = () => {
+      vx *= 0.94; vy *= 0.94; x += vx; y += vy; draw();
+      if (Math.abs(vx) + Math.abs(vy) > 0.3) raf = requestAnimationFrame(glide);
+    };
+    stage.addEventListener('pointerdown', e => {
+      down = true; moved = 0; lx = e.clientX; ly = e.clientY; vx = vy = 0;
+      cancelAnimationFrame(raf); stage.classList.add('is-dragging');
+    });
+    addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+      x += dx; y += dy; vx = dx; vy = dy; draw();
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false; stage.classList.remove('is-dragging');
+      if (!reduced) raf = requestAnimationFrame(glide);
+    });
+    stage.addEventListener('wheel', e => { e.preventDefault(); x -= e.deltaX; y -= e.deltaY; draw(); }, { passive: false });
+    addEventListener('resize', draw);
+    addEventListener('keydown', e => {
+      const k = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key];
+      if (k && !document.querySelector('.lb.is-open')) { x += k[0]; y += k[1]; draw(); }
+    });
+    world.addEventListener('click', e => {
+      const c = e.target.closest('.card');
+      if (c && moved < 6) lightbox(imgs, +c.dataset.i);
+    });
+  }
+
+  /* ---------- Contactformulier (FormSubmit, zonder pagina te verlaten) ---------- */
+  function wireForm() {
+    const f = document.getElementById('contact-form');
+    if (!f) return;
+    const status = f.querySelector('.form__status');
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const b = f.querySelector('button[type=submit]');
+      b.disabled = true; status.textContent = 'Versturen…';
+      try {
+        const res = await fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+          method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f)
+        });
+        if (!res.ok) throw 0;
+        f.reset(); status.textContent = 'Verstuurd. Ik reageer meestal binnen een paar dagen.';
+      } catch {
+        status.innerHTML = `Dat lukte niet. Mail me direct: <a href="mailto:${CONTACT.email}">${CONTACT.email}</a>`;
+      }
+      b.disabled = false;
+    });
+  }
+
+  /* Hero-teksten uit het beheer */
+  const H = (window.SITE || {}).hero || {};
+  document.querySelectorAll('[data-hero]').forEach(el => { if (H[el.dataset.hero]) el.textContent = H[el.dataset.hero]; });
+
+  if (page === 'werk') renderWork();
+  if (page === 'project') renderProject();
+  if (page === 'archief') renderArchive();
+  if (page === 'over') wireForm();
+})();
+
+/* Header krijgt achtergrond zodra je onder de showreel scrolt */
+addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > innerHeight * 0.5), { passive: true });

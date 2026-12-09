@@ -1,23 +1,24 @@
 # Website Loek Jorna
 
-Persoonlijke creator-site over klimmen en boulderen. Gemaakt met gewone HTML, CSS en JS, zonder build-stap. Hij draait gratis op GitHub Pages.
+Portfolio van Loek Jorna: creative met een camera. Gewone HTML, CSS en JS, draait op GitHub Pages (loekjorna.nl).
 
-## Bestanden
-- `index.html`: alle teksten en links
-- `css/style.css`: kleuren en opmaak (kleuren pas je bovenaan aan, bij `:root`)
-- `js/main.js`: je laatste reels, het mobiele menu en de animaties
-- `assets/img/`: foto's
+## Zelf aanpassen: dubbelklik `Beheer.command`
+Er opent een beheerpagina in je browser. Daar kun je:
+- de grote tekst bovenaan de Werk-pagina veranderen
+- projecten bewerken: titel, categorie, jaar, opdrachtgever, tekst, credits en cover
+- de volgorde slepen en projecten aan- of uitzetten op Werk
+- **een nieuwe video erin slepen**: webversie, preview-loop en stills worden automatisch gemaakt
+- foto's toevoegen aan een project of aan het Archief
+- met **Zet online** alles naar loekjorna.nl sturen (na ongeveer een minuut live)
 
-## Zelf aanpassen
-- **Teksten:** zoek in `index.html` naar de tekst die je wilt veranderen en vervang hem.
-- **Foto's:** zet nieuwe foto's in `assets/img/` en verwijs ernaar in `index.html`.
-- **Laatste 3 reels:** plak de links van je nieuwste reels bovenaan in `js/main.js` (bij `REELS`), nieuwste eerst.
+Alles wordt meteen opgeslagen op je Mac. Pas als je op "Zet online" drukt, gaat het live.
+Stoppen: sluit het Terminal-venster.
 
-## Lokaal bekijken
-```bash
-python3 -m http.server 8000
-```
-Open daarna http://localhost:8000
+## Pagina's
+- `index.html`: Werk (showreel + mozaïek) · `project.html?id=...`: project · `archive.html`: Archief · `over.html`: Over & contact
 
-## Online zetten
-Push naar `main`, ga dan naar **Settings → Pages**, kies "Deploy from a branch", `main` en `/ (root)`.
+## Techniek
+- Gegevens: `data/site.json` → het beheer maakt daar automatisch `data/projects.js` van
+- Beheer: `beheer/server.py` (draait alleen lokaal op je Mac, nodig: python3, ffmpeg en cwebp via Homebrew)
+- `assets/video/` films · `assets/previews/` hover-loops · `assets/img/stills/` stills · `assets/img/foto/` foto's
+- `beelden-inbox/`: originele bestanden (gaat niet naar GitHub)
