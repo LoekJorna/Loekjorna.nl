@@ -1,17 +1,26 @@
 /* Loek Jorna — gedeelde code voor alle pagina's */
 (() => {
-  const CONTACT = {
+  const pad = n => String(n).padStart(2, '0');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* Socials komen uit het beheer (data/site.json → socials) */
+  const CONTACT = Object.assign({
     email: 'loekjornamarketing@gmail.com',
     instagram: 'https://www.instagram.com/loekjorna/',
-    tiktok: 'https://www.tiktok.com/@loek.jorna'
-  };
+    tiktok: 'https://www.tiktok.com/@loek.jorna',
+    youtube: 'https://www.youtube.com/@Loekj2rna'
+  }, (window.SITE || {}).socials || {});
+  const SOCIALS = [['youtube', 'YouTube'], ['instagram', 'Instagram'], ['tiktok', 'TikTok']]
+    .filter(([k]) => CONTACT[k])
+    .map(([k, name]) => {
+      const m = CONTACT[k].match(/(@[^/?#]+)|instagram\.com\/([^/?#]+)/);
+      return { k, name, url: CONTACT[k], handle: m ? (m[1] || '@' + m[2]) : name };
+    });
+  const socialLinks = cls => SOCIALS.map(o => `<a href="${esc(o.url)}" class="${cls}" target="_blank" rel="noopener">${o.name}</a>`).join('');
   const ALL = window.PROJECTS || [];
   const P = ALL.filter(p => !p.hidden); // zichtbaar op Werk
   const page = document.body.dataset.page;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = matchMedia('(hover: none)').matches;
-  const pad = n => String(n).padStart(2, '0');
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* ---------- Header + footer ---------- */
   const nav = [
@@ -24,7 +33,7 @@
   document.body.insertAdjacentHTML('afterbegin', `
     <a class="skip" href="#main">Naar inhoud</a>
     <header class="top">
-      <a href="index.html" class="logo" aria-label="Loek Jorna, naar Werk">LOEK<span>/</span>JORNA</a>
+      <a href="index.html" class="logo" aria-label="Loek Jorna, naar Werk"><svg class="logo__mark" viewBox="0 0 256 256" aria-hidden="true"><g fill="currentColor"><path d="M24 80V24h56v32H56v24z"/><path d="M176 24h56v56h-32V56h-24z"/><path d="M24 100h32v100h56v32H24z"/><path d="M200 100h32v76a56 56 0 0 1-56 56h-32v-32h32a24 24 0 0 0 24-24z"/></g><circle cx="128" cy="124" r="22" fill="#d4161f"/></svg>LOEK<span>/</span>JORNA</a>
       <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
       <nav class="nav" id="nav">
         ${nav.map(([k, h, l]) => `<a href="${h}" class="nav__link${k === active ? ' is-active' : ''}">${l}</a>`).join('')}
@@ -34,9 +43,8 @@
     <footer class="foot">
       <span>© ${new Date().getFullYear()} · Creative met een camera</span>
       <span class="foot__links">
-        <a href="mailto:${CONTACT.email}">Email</a>
-        <a href="${CONTACT.instagram}" target="_blank" rel="noopener">Instagram</a>
-        <a href="${CONTACT.tiktok}" target="_blank" rel="noopener">TikTok</a>
+        ${CONTACT.email ? `<a href="mailto:${esc(CONTACT.email)}">Email</a>` : ''}
+        ${socialLinks('')}
       </span>
     </footer>`);
 
@@ -177,13 +185,34 @@
     tiles.forEach(wirePreview);
   }
 
+  /* ---------- WERK: blok 'Volg mee' ---------- */
+  function renderSocials() {
+    const box = document.querySelector('.socials__row');
+    if (!box) return;
+    if (!SOCIALS.length) { box.closest('.socials').remove(); return; }
+    box.innerHTML = SOCIALS.map(o => `
+      <a href="${esc(o.url)}" class="soc soc--${o.k}" target="_blank" rel="noopener">
+        <span class="soc__icon" aria-hidden="true"></span>
+        <span class="soc__name">${o.name}</span>
+        <span class="soc__handle">${esc(o.handle)}</span>
+        <span class="soc__go" aria-hidden="true">↗</span>
+      </a>`).join('');
+  }
+
   /* ---------- PROJECT ---------- */
   function renderProject() {
     const id = new URLSearchParams(location.search).get('id');
     const p = ALL.find(p => p.id === id) || P[0];
     const L = p.hidden ? ALL : P, idx = L.indexOf(p);
     if (!p) return;
-    document.title = `${p.title} — Loek Jorna`;
+    document.title = `${p.title} — ${p.category} door Loek Jorna`;
+    const desc = (p.intro || `${p.title}: ${String(p.category || "film").toLowerCase()} van Loek Jorna (${p.year}).`).slice(0, 160);
+    const setMeta = (sel, attr, val) => { const m = document.querySelector(sel); if (m) m.setAttribute(attr, val); };
+    setMeta('meta[name="description"]', 'content', desc);
+    setMeta('meta[property="og:description"]', 'content', desc);
+    setMeta('meta[property="og:title"]', 'content', document.title);
+    setMeta('meta[property="og:image"]', 'content', 'https://loekjorna.nl/' + p.cover);
+    const can = document.createElement('link'); can.rel = 'canonical'; can.href = `https://loekjorna.nl/project.html?id=${p.id}`; document.head.append(can);
     const prev = L[(idx - 1 + L.length) % L.length], next = L[(idx + 1) % L.length];
     const meta = [['Categorie', p.category], ['Jaar', p.year], [p.type === 'foto' ? 'Opdrachtgever' : 'Opdrachtgever', p.client]];
     if (p.duration) meta.push(['Duur', p.duration]);
@@ -313,7 +342,7 @@
         if (!res.ok) throw 0;
         f.reset(); status.textContent = 'Verstuurd. Ik reageer meestal binnen een paar dagen.';
       } catch {
-        status.innerHTML = `Dat lukte niet. Mail me direct: <a href="mailto:${CONTACT.email}">${CONTACT.email}</a>`;
+        status.innerHTML = `Dat lukte niet. Mail me direct: <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>`;
       }
       b.disabled = false;
     });
@@ -323,7 +352,10 @@
   const H = (window.SITE || {}).hero || {};
   document.querySelectorAll('[data-hero]').forEach(el => { if (H[el.dataset.hero]) el.textContent = H[el.dataset.hero]; });
 
-  if (page === 'werk') renderWork();
+  document.querySelectorAll('[data-socials]').forEach(el => (el.innerHTML = socialLinks('')));
+  const ph = ((window.SITE || {}).about || {}).photo, phEl = document.querySelector('[data-about-photo]');
+  if (ph && phEl) phEl.src = ph;
+  if (page === 'werk') { renderWork(); renderSocials(); }
   if (page === 'project') renderProject();
   if (page === 'archief') renderArchive();
   if (page === 'over') wireForm();

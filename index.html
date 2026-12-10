@@ -4,18 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Loek Jorna — Creative &amp; videograaf</title>
-  <meta name="description" content="Loek Jorna is een creative met een camera. Brand films, commercials en korte films: hij denkt mee en maakt het.">
+  <meta name="description" content="Loek Jorna is een creative en videograaf uit Nederland. Brand films, commercials en korte films: hij denkt mee, bedenkt en filmt, van idee tot montage.">
   <meta property="og:title" content="Loek Jorna — Creative &amp; videograaf">
-  <meta property="og:description" content="Brand films, commercials en korte films. Ik denk mee en maak het.">
+  <meta property="og:description" content="Loek Jorna is een creative en videograaf uit Nederland. Brand films, commercials en korte films: hij denkt mee, bedenkt en filmt, van idee tot montage.">
   <meta property="og:image" content="https://loekjorna.nl/assets/img/films/og.jpg">
+  <link rel="canonical" href="https://loekjorna.nl/">
+  <meta property="og:url" content="https://loekjorna.nl/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Loek Jorna">
+  <meta property="og:locale" content="nl_NL">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://loekjorna.nl/#loek", "name": "Loek Jorna", "url": "https://loekjorna.nl/", "image": "https://loekjorna.nl/assets/img/films/og.jpg", "jobTitle": "Creative & videograaf", "description": "Creative met een camera: brand films, commercials en korte films.", "knowsAbout": ["Videografie", "Brand films", "Commercials", "Creative direction", "Montage", "Social content"], "address": {"@type": "PostalAddress", "addressCountry": "NL"}, "sameAs": ["https://www.youtube.com/@Loekj2rna", "https://www.instagram.com/loekjorna/", "https://www.tiktok.com/@loek.jorna"]}, {"@type": "WebSite", "@id": "https://loekjorna.nl/#site", "name": "Loek Jorna", "url": "https://loekjorna.nl/", "inLanguage": "nl", "publisher": {"@id": "https://loekjorna.nl/#loek"}}]}</script>
   <meta name="theme-color" content="#0b1a2e">
-  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=32">
+  <link rel="icon" href="assets/icons/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png?v=2" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2">
+  <link rel="preload" href="assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/space-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=38">
 </head>
 <body data-page="werk">
   <main id="main">
@@ -24,11 +31,14 @@
         <source src="assets/video/showreel-loop.mp4" type="video/mp4">
       </video>
       <div class="hero__inner">
-        <p class="label hero__label" data-hero="label">Creative · Videograaf</p>
+        <p class="label hero__label" data-hero="label">Brand films · Commercials · Korte films</p>
         <h1 class="hero__title" id="hero-t" data-hero="title">Creative met een camera.</h1>
         <div class="hero__row">
           <span class="hero__sub" data-hero="sub">Ik denk mee, bedenk en film. Van eerste idee tot laatste montage.</span>
-          <a href="#werk" class="hero__cta">Bekijk werk ↓</a>
+          <span class="hero__actions">
+            <a href="#werk" class="hero__cta">Bekijk werk ↓</a>
+            <a href="over.html#contact" class="hero__cta hero__cta--main">Start een project →</a>
+          </span>
         </div>
       </div>
     </section>
@@ -39,8 +49,17 @@
     </div>
     <!-- De tegels komen uit data/projects.js -->
     <div class="work"></div>
+
+    <section class="socials" aria-labelledby="socials-t">
+      <div class="socials__head">
+        <h2 class="label" id="socials-t">Volg mee</h2>
+        <p class="socials__title">Meer werk en achter de schermen op mijn kanalen.</p>
+      </div>
+      <!-- De links komen uit het beheer (Socials) -->
+      <div class="socials__row"></div>
+    </section>
   </main>
-  <script src="data/projects.js?v=32"></script>
-  <script src="js/site.js?v=32"></script>
+  <script src="data/projects.js?v=38"></script>
+  <script src="js/site.js?v=38"></script>
 </body>
 </html>

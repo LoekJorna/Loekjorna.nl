@@ -47,6 +47,19 @@ def save_site(site):
             f'window.SITE = {json.dumps(site, ensure_ascii=False, indent=2)};\n'
             'window.PROJECTS = window.SITE.projects;\n'
             'window.ARCHIVE_EXTRA = window.SITE.archiveExtra || [];\n', 'utf-8')
+        write_sitemap(site)
+
+
+def write_sitemap(site):
+    """sitemap.xml voor Google: vaste pagina's + elk zichtbaar project."""
+    base = 'https://loekjorna.nl/'
+    urls = [base, base + 'over.html', base + 'archive.html']
+    urls += [f"{base}project.html?id={p['id']}" for p in site['projects'] if not p.get('hidden')]
+    day = time.strftime('%Y-%m-%d')
+    body = ''.join(f'  <url><loc>{u}</loc><lastmod>{day}</lastmod></url>\n' for u in urls)
+    (ROOT / 'sitemap.xml').write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + body + '</urlset>\n', 'utf-8')
 
 
 def unique_id(base, site):
@@ -81,13 +94,18 @@ def to_webp(src, dst, max_w=1600, ss=None):
     tmp.unlink(missing_ok=True)
 
 
+ADD_LOCK = threading.Lock()   # zodat twee video's tegelijk elkaar niet overschrijven
+ID_LOCK = threading.Lock()
+
+
 def process_video(job_id, src, title):
     job = JOBS[job_id]
     def step(msg, pct):
         job.update(step=msg, pct=pct)
     try:
-        site = load_site()
-        pid = unique_id(slugify(title), site)
+        with ID_LOCK:
+            pid = unique_id(slugify(title), load_site())
+            (ROOT / 'assets' / 'video' / f'{pid}.mp4').touch()  # naam meteen vastleggen
         dur = probe(src)
         step('Eerste frame bekijken', 5)
         stills_dir = ROOT / 'assets' / 'img' / 'stills'
@@ -100,6 +118,16 @@ def process_video(job_id, src, title):
         run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-map', '0:v:0', '-map', '0:a:0?', '-map_metadata', '-1', '-dn',
              '-vf', scale, '-c:v', 'libx264', '-crf', '24', '-preset', 'medium', '-pix_fmt', 'yuv420p',
              '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', str(ROOT / 'assets' / 'video' / f'{pid}.mp4')])
+        web = ROOT / 'assets' / 'video' / f'{pid}.mp4'
+        if web.stat().st_size > 90e6:  # GitHub weigert bestanden boven 100 MB: maak een lichtere versie
+            step('Video is groot, lichtere versie maken', 60)
+            small = 'scale=540:-2' if vertical else 'scale=960:-2'
+            run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-map', '0:v:0', '-map', '0:a:0?', '-map_metadata', '-1', '-dn',
+                 '-vf', small, '-c:v', 'libx264', '-crf', '28', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+                 '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(web)])
+            if web.stat().st_size > 95e6:
+                web.unlink()
+                raise RuntimeError('Deze video is te lang voor de site (meer dan 95 MB). Zet hem op YouTube en maak hier een kortere versie.')
         step('Preview-loop maken', 75)
         run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{dur * 0.25:.2f}', '-t', '6', '-i', str(src), '-an',
              '-vf', "scale='if(gt(iw,ih),720,-2)':'if(gt(iw,ih),-2,720)',fps=25", '-c:v', 'libx264', '-crf', '28',
@@ -117,11 +145,15 @@ def process_video(job_id, src, title):
             'intro': '', 'credits': [['Concept, camera & montage', 'Loek Jorna']],
             'stills': [f'assets/img/stills/{pid}-{k}.webp' for k in range(1, 7)],
         }
-        site = load_site()
-        site['projects'].insert(0, project)
-        save_site(site)
+        with ADD_LOCK:
+            site = load_site()
+            site['projects'].insert(0, project)
+            save_site(site)
         job.update(step='Klaar', pct=100, done=True, project=project)
     except Exception as e:  # noqa
+        ph = ROOT / 'assets' / 'video' / f'{locals().get("pid", "")}.mp4'
+        if locals().get('pid') and ph.exists() and ph.stat().st_size == 0:
+            ph.unlink()  # lege plekhouder opruimen
         job.update(error=str(e), done=True)
 
 

@@ -57,6 +57,8 @@
 
   .editor { background:var(--bg3); padding:20px; margin:-6px 0 12px; display:grid; gap:14px; }
   .pics { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; }
+  .profile { display:flex; gap:18px; align-items:end; }
+  .profile img { width:140px; aspect-ratio:4/5; object-fit:cover; background:var(--bg2); cursor:pointer; display:block; }
   .pic { position:relative; background:#000; }
   .pic img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; cursor:pointer; }
   .pic.cover { outline:2px solid var(--ok); outline-offset:2px; }
@@ -97,13 +99,34 @@
     </section>
 
     <section>
+      <h2>Profielfoto (Over-pagina)</h2>
+      <p class="help">Klik op de foto om een nieuwe te kiezen. Staand werkt het best (4:5). De foto wordt automatisch kleiner gemaakt voor het web.</p>
+      <div class="profile">
+        <img id="aboutPhoto" alt="Huidige profielfoto">
+        <button id="aboutBtn">Kies een nieuwe foto</button>
+      </div>
+      <input type="file" id="aboutInput" accept="image/*" hidden>
+    </section>
+
+    <section>
+      <h2>Socials</h2>
+      <p class="help">Deze links staan in de footer, op Werk (blok ‘Volg mee’) en op de Over-pagina. Laat een veld leeg om het te verbergen.</p>
+      <div class="grid2">
+        <label><span>YouTube</span><input data-social="youtube" placeholder="https://www.youtube.com/@..."></label>
+        <label><span>Instagram</span><input data-social="instagram" placeholder="https://www.instagram.com/..."></label>
+        <label><span>TikTok</span><input data-social="tiktok" placeholder="https://www.tiktok.com/@..."></label>
+        <label><span>E-mail</span><input data-social="email" placeholder="naam@voorbeeld.nl"></label>
+      </div>
+    </section>
+
+    <section>
       <h2>Projecten <span id="count" class="badge"></span></h2>
       <p class="help">Sleep met ⠿ om de volgorde te veranderen. Op Werk is in elke rij van zes het 1e en 4e project groot. Alles wordt meteen opgeslagen. Pas met “Zet online” komt het op loekjorna.nl.</p>
 
       <div class="drop" id="drop" tabindex="0">
-        <strong>+ Nieuw project: sleep een video hierheen of klik</strong>
-        <span>.mov of .mp4. Ik maak er automatisch een webversie, preview-loop en 6 stills van.</span>
-        <input type="file" id="videoInput" accept="video/*" hidden>
+        <strong>+ Nieuw project: sleep een of meer video’s hierheen of klik</strong>
+        <span>.mov of .mp4. Ik maak er automatisch een webversie, preview-loop en 6 stills van. Daarna vul je titel, categorie en tekst in.</span>
+        <input type="file" id="videoInput" accept="video/*" multiple hidden>
       </div>
       <div id="jobs"></div>
       <div id="list"></div>
@@ -145,8 +168,23 @@ async function load() {
     i.value = site.hero?.[i.dataset.hero] || '';
     i.oninput = () => { site.hero[i.dataset.hero] = i.value; save(); };
   });
+  document.querySelectorAll('[data-social]').forEach(i => {
+    i.value = site.socials?.[i.dataset.social] || '';
+    i.oninput = () => { (site.socials ||= {})[i.dataset.social] = i.value.trim(); save(); };
+  });
+  $('#aboutPhoto').src = src(site.about?.photo || 'assets/img/stills/hku-introductie-2.webp');
   render(); status('Opgeslagen ✓', 'ok');
 }
+$('#aboutPhoto').onclick = $('#aboutBtn').onclick = () => $('#aboutInput').click();
+$('#aboutInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  status('Foto omzetten…', 'busy');
+  try {
+    const p = await uploadImage(f);
+    (site.about ||= {}).photo = p; $('#aboutPhoto').src = src(p); save();
+  } catch (err) { status('Mislukt: ' + err.message, ''); }
+});
 function status(t, c) { const s = $('#saved'); s.textContent = t; s.className = 'saved ' + (c || ''); }
 function save() {
   status('Opslaan…', 'busy');
@@ -287,9 +325,14 @@ drop.onkeydown = e => { if (e.key === 'Enter') $('#videoInput').click(); };
 drop.addEventListener('drop', e => { e.preventDefault(); [...e.dataTransfer.files].filter(f => f.type.startsWith('video') || /\.(mov|mp4|m4v)$/i.test(f.name)).forEach(newVideo); });
 $('#videoInput').addEventListener('change', e => { [...e.target.files].forEach(newVideo); e.target.value = ''; });
 
+let askQueue = Promise.resolve();
 function newVideo(file) {
+  askQueue = askQueue.then(() => new Promise(done => askVideo(file, done)));
+}
+function askVideo(file, done) {
   const guess = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+v\d+\s*$/i, '').trim();
   ask('Nieuw project', `Hoe heet de film? (${(file.size / 1e6).toFixed(0)} MB)`, 'Maak project', async title => {
+    done();
     const box = document.createElement('div');
     box.className = 'job';
     box.innerHTML = `<strong>${esc(title)}</strong> · <span class="st">Uploaden…</span><div class="meter"><i style="width:2%"></i></div>`;
@@ -310,7 +353,7 @@ function newVideo(file) {
         }
       }
     } catch (err) { box.classList.add('err'); st.textContent = 'Mislukt: ' + err.message; }
-  }, guess);
+  }, guess, done);
 }
 
 /* ---------- archief ---------- */
@@ -332,7 +375,10 @@ $('#archiveInput').addEventListener('change', async e => {
 
 /* ---------- modal (vragen + online zetten) ---------- */
 const modal = $('#modal');
-function ask(title, text, okLabel, onOk, inputValue) {
+let onCancel = null;
+function closeModal() { modal.classList.remove('open'); const c = onCancel; onCancel = null; c && c(); }
+function ask(title, text, okLabel, onOk, inputValue, cancel) {
+  onCancel = cancel || null;
   modal.querySelector('h3').textContent = title;
   $('#modalText').textContent = text;
   const inp = $('#commitMsg'), lbl = inp.closest('label');
@@ -341,12 +387,12 @@ function ask(title, text, okLabel, onOk, inputValue) {
   inp.value = inputValue || '';
   $('#pubLog').hidden = true;
   $('#modalGo').textContent = okLabel; $('#modalGo').disabled = false;
-  $('#modalGo').onclick = () => { modal.classList.remove('open'); onOk(inp.value.trim() || inputValue); };
+  $('#modalGo').onclick = () => { onCancel = null; modal.classList.remove('open'); onOk(inp.value.trim() || inputValue); };
   modal.classList.add('open'); (inputValue !== undefined ? inp : $('#modalGo')).focus();
 }
-$('#modalClose').onclick = () => modal.classList.remove('open');
-modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
-addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); if (e.key === 'Enter' && modal.classList.contains('open') && document.activeElement.id === 'commitMsg') $('#modalGo').click(); });
+$('#modalClose').onclick = closeModal;
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); if (e.key === 'Enter' && modal.classList.contains('open') && document.activeElement.id === 'commitMsg') $('#modalGo').click(); });
 
 $('#publishBtn').onclick = async () => {
   const { changes } = await (await fetch('/api/status')).json();

@@ -5,9 +5,10 @@ Portfolio van Loek Jorna: creative met een camera. Gewone HTML, CSS en JS, draai
 ## Zelf aanpassen: dubbelklik `Beheer.command`
 Er opent een beheerpagina in je browser. Daar kun je:
 - de grote tekst bovenaan de Werk-pagina veranderen
+- je socials (YouTube, Instagram, TikTok, e-mail) aanpassen: ze staan in de footer, op Werk (‘Volg mee’) en op Over
 - projecten bewerken: titel, categorie, jaar, opdrachtgever, tekst, credits en cover
 - de volgorde slepen en projecten aan- of uitzetten op Werk
-- **een nieuwe video erin slepen**: webversie, preview-loop en stills worden automatisch gemaakt
+- **een of meer nieuwe video’s erin slepen** (te grote video’s worden automatisch lichter gemaakt): webversie, preview-loop en stills worden automatisch gemaakt
 - foto's toevoegen aan een project of aan het Archief
 - met **Zet online** alles naar loekjorna.nl sturen (na ongeveer een minuut live)
 

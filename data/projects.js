@@ -2,11 +2,106 @@
    of in data/site.json. */
 window.SITE = {
   "hero": {
-    "label": "Creative · Videograaf",
+    "label": "Brand films · Commercials · Korte films",
     "title": "Creative met een camera.",
     "sub": "Ik denk mee, bedenk en film. Van eerste idee tot laatste montage."
   },
+  "socials": {
+    "youtube": "https://www.youtube.com/@Loekj2rna",
+    "instagram": "https://www.instagram.com/loekjorna/",
+    "tiktok": "https://www.tiktok.com/@loek.jorna",
+    "email": "loekjornamarketing@gmail.com"
+  },
+  "about": {
+    "photo": "assets/img/foto/945555795-18506649511111079-6018838537664031471-n.webp"
+  },
   "projects": [
+    {
+      "id": "niet-oke-is-ook-oke",
+      "title": "NIET OKE IS OOK OKE",
+      "type": "film",
+      "category": "Film",
+      "year": "2024",
+      "client": "Spec Project",
+      "duration": "0:47",
+      "cover": "assets/img/stills/niet-oke-is-ook-oke-1.webp",
+      "preview": "assets/previews/niet-oke-is-ook-oke.mp4",
+      "video": "assets/video/niet-oke-is-ook-oke.mp4",
+      "vertical": false,
+      "hidden": false,
+      "intro": "",
+      "credits": [
+        [
+          "Concept, camera & montage",
+          "Loek Jorna"
+        ]
+      ],
+      "stills": [
+        "assets/img/stills/niet-oke-is-ook-oke-1.webp",
+        "assets/img/stills/niet-oke-is-ook-oke-2.webp",
+        "assets/img/stills/niet-oke-is-ook-oke-3.webp",
+        "assets/img/stills/niet-oke-is-ook-oke-4.webp",
+        "assets/img/stills/niet-oke-is-ook-oke-5.webp",
+        "assets/img/stills/niet-oke-is-ook-oke-6.webp"
+      ]
+    },
+    {
+      "id": "are-we-real",
+      "title": "ARE WE REAL?",
+      "type": "film",
+      "category": "Film",
+      "year": "2024",
+      "client": "Spec Project",
+      "duration": "0:38",
+      "cover": "assets/img/stills/are-we-real-5.webp",
+      "preview": "assets/previews/are-we-real.mp4",
+      "video": "assets/video/are-we-real.mp4",
+      "vertical": false,
+      "hidden": false,
+      "intro": "",
+      "credits": [
+        [
+          "Concept, camera & montage",
+          "Loek Jorna"
+        ]
+      ],
+      "stills": [
+        "assets/img/stills/are-we-real-1.webp",
+        "assets/img/stills/are-we-real-2.webp",
+        "assets/img/stills/are-we-real-3.webp",
+        "assets/img/stills/are-we-real-5.webp",
+        "assets/img/stills/are-we-real-6.webp"
+      ]
+    },
+    {
+      "id": "dare-to-dream",
+      "title": "Dare To Dream",
+      "type": "film",
+      "category": "Film",
+      "year": "2026",
+      "client": "Spec Project",
+      "duration": "1:27",
+      "cover": "assets/img/stills/dare-to-dream-1.webp",
+      "preview": "assets/previews/dare-to-dream.mp4",
+      "video": "assets/video/dare-to-dream.mp4",
+      "vertical": false,
+      "hidden": false,
+      "intro": "",
+      "credits": [
+        [
+          "Concept, camera & montage",
+          "Loek Jorna & Nicolaas Joosten"
+        ]
+      ],
+      "stills": [
+        "assets/img/stills/dare-to-dream-1.webp",
+        "assets/img/stills/dare-to-dream-2.webp",
+        "assets/img/stills/dare-to-dream-3.webp",
+        "assets/img/stills/dare-to-dream-4.webp",
+        "assets/img/stills/dare-to-dream-5.webp",
+        "assets/img/stills/dare-to-dream-6.webp"
+      ]
+    },
     {
       "id": "fattorino",
       "title": "Fattorino",
@@ -198,13 +293,13 @@ window.SITE = {
     },
     {
       "id": "hku-introductie",
-      "title": "Zelfportret",
+      "title": "HKU - Toelatingsfilm",
       "type": "film",
       "category": "Persoonlijke film",
       "year": "2024",
       "client": "HKU",
       "duration": "1:35",
-      "cover": "assets/img/stills/hku-introductie-5.webp",
+      "cover": "assets/img/stills/hku-introductie-6.webp",
       "preview": "assets/previews/hku-introductie.mp4",
       "video": "assets/video/hku-introductie.mp4",
       "intro": "Een persoonlijke introductiefilm, gemaakt voor de HKU. Wie ik ben, verteld in licht, kleur en ritme.",
@@ -221,7 +316,6 @@ window.SITE = {
       "stills": [
         "assets/img/stills/hku-introductie-1.webp",
         "assets/img/stills/hku-introductie-2.webp",
-        "assets/img/stills/hku-introductie-3.webp",
         "assets/img/stills/hku-introductie-4.webp",
         "assets/img/stills/hku-introductie-5.webp",
         "assets/img/stills/hku-introductie-6.webp"
@@ -237,7 +331,7 @@ window.SITE = {
       "year": "2024",
       "client": "Skatewinkel",
       "duration": "0:33",
-      "cover": "assets/img/stills/skate-store-s03.webp",
+      "cover": "assets/img/stills/skate-store-s11.webp",
       "preview": "assets/previews/skate-store.mp4",
       "video": "assets/video/skate-store.mp4",
       "intro": "Een winkelfilm over boards, sneakers en de straat eromheen: van de muur in de shop tot een push onder de brug.",
