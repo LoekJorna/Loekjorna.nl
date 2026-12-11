@@ -1,25 +1,10 @@
-/* Loek Jorna — motion (naar de motion-effects skill: 16 Particle logo, 12 Image reveal, 09 Masked type)
+/* Loek Jorna — motion (naar de motion-effects skill: 16 Particle logo, 09 Masked type)
    Kleuren en timing staan ook in MOTION.md. Wie "minder beweging" aan heeft staan, ziet alles meteen stil. */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const C = { bg: '#0b1a2e', fg: '#f2f1ec', accent: '#d4161f' };
   const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // cubic in-out
   const clamp01 = t => Math.min(1, Math.max(0, t));
-
-  /* ---------- 12 Image reveal: lamellen over de Werk-tegels ---------- */
-  const tiles = document.querySelectorAll('.tile__media');
-  if (tiles.length && !reduced && 'IntersectionObserver' in window) {
-    tiles.forEach(m => {
-      m.insertAdjacentHTML('beforeend', `<span class="slats" aria-hidden="true">${
-        Array.from({ length: 7 }, (_, i) => `<i style="--s:${i}"></i>`).join('')}</span>`);
-    });
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('is-revealed');
-      io.unobserve(e.target);
-    }), { threshold: .25 });
-    tiles.forEach(m => io.observe(m));
-  }
 
   /* ---------- 09 Masked type: hero-titel vult zich van onder naar boven ---------- */
   const title = document.querySelector('.hero__title');
