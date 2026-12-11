@@ -46,6 +46,201 @@ window.SITE = {
       ]
     },
     {
+      "id": "herfst-drift",
+      "title": "Herfst Drift",
+      "type": "film",
+      "category": "Short film",
+      "year": "2024",
+      "client": "Eigen werk",
+      "duration": "0:22",
+      "cover": "assets/img/stills/herfst-drift-4.webp",
+      "preview": "assets/previews/herfst-drift.mp4",
+      "video": "assets/video/herfst-drift.mp4",
+      "intro": "Een herfstverhaal met voice-over: van de kou buiten naar de warmte bij de haard, en weer terug.",
+      "credits": [
+        [
+          "Concept & regie",
+          "Loek Jorna"
+        ],
+        [
+          "Camera, montage & tekst",
+          "Loek Jorna"
+        ]
+      ],
+      "stills": [
+        "assets/img/stills/herfst-drift-1.webp",
+        "assets/img/stills/herfst-drift-2.webp",
+        "assets/img/stills/herfst-drift-3.webp",
+        "assets/img/stills/herfst-drift-4.webp",
+        "assets/img/stills/herfst-drift-5.webp",
+        "assets/img/stills/herfst-drift-6.webp"
+      ],
+      "hidden": false,
+      "vertical": false
+    },
+    {
+      "id": "focale-fibro-cartalagineuse-dysplasie-short-docu-hku",
+      "title": "Focale fibro cartalagineuse dysplasie - Short Docu - HKU",
+      "type": "film",
+      "category": "Film",
+      "year": "2026",
+      "client": "HKU",
+      "duration": "7:52",
+      "cover": "assets/img/stills/focale-fibro-cartalagineuse-dysplasie-short-docu-hku-6.webp",
+      "preview": "assets/previews/focale-fibro-cartalagineuse-dysplasie-short-docu-hku.mp4",
+      "video": "assets/video/focale-fibro-cartalagineuse-dysplasie-short-docu-hku.mp4",
+      "vertical": false,
+      "hidden": false,
+      "intro": "",
+      "credits": [
+        [
+          "Concept, camera & montage",
+          "Loek Jorna"
+        ]
+      ],
+      "stills": [
+        "assets/img/stills/focale-fibro-cartalagineuse-dysplasie-short-docu-hku-2.webp",
+        "assets/img/stills/focale-fibro-cartalagineuse-dysplasie-short-docu-hku-3.webp",
+        "assets/img/stills/focale-fibro-cartalagineuse-dysplasie-short-docu-hku-6.webp"
+      ]
+    },
+    {
+      "id": "skate-store",
+      "title": "Skate Store",
+      "type": "film",
+      "category": "Commercial",
+      "year": "2024",
+      "client": "Skatewinkel",
+      "duration": "0:33",
+      "cover": "assets/img/stills/skate-store-s11.webp",
+      "preview": "assets/previews/skate-store.mp4",
+      "video": "assets/video/skate-store.mp4",
+      "intro": "Een winkelfilm over boards, sneakers en de straat eromheen: van de muur in de shop tot een push onder de brug.",
+      "credits": [
+        [
+          "Creative direction & regie",
+          "Loek Jorna"
+        ],
+        [
+          "Camera, montage & kleur",
+          "Loek Jorna"
+        ]
+      ],
+      "stills": [
+        "assets/img/stills/skate-store-s01.webp",
+        "assets/img/stills/skate-store-s02.webp",
+        "assets/img/stills/skate-store-s03.webp",
+        "assets/img/stills/skate-store-s04.webp",
+        "assets/img/stills/skate-store-s05.webp",
+        "assets/img/stills/skate-store-s06.webp",
+        "assets/img/stills/skate-store-s07.webp",
+        "assets/img/stills/skate-store-s08.webp",
+        "assets/img/stills/skate-store-s09.webp",
+        "assets/img/stills/skate-store-s10.webp",
+        "assets/img/stills/skate-store-s11.webp"
+      ],
+      "hidden": false,
+      "vertical": false
+    },
+    {
+      "id": "hku-introductie",
+      "title": "HKU - Toelatingsfilm",
+      "type": "film",
+      "category": "Persoonlijke film",
+      "year": "2024",
+      "client": "HKU",
+      "duration": "1:35",
+      "cover": "assets/img/stills/hku-introductie-6.webp",
+      "preview": "assets/previews/hku-introductie.mp4",
+      "video": "assets/video/hku-introductie.mp4",
+      "intro": "Een persoonlijke introductiefilm, gemaakt voor de HKU. Wie ik ben, verteld in licht, kleur en ritme.",
+      "credits": [
+        [
+          "Concept, regie & camera",
+          "Loek Jorna"
+        ],
+        [
+          "Montage & kleur",
+          "Loek Jorna"
+        ]
+      ],
+      "stills": [
+        "assets/img/stills/hku-introductie-1.webp",
+        "assets/img/stills/hku-introductie-2.webp",
+        "assets/img/stills/hku-introductie-4.webp",
+        "assets/img/stills/hku-introductie-5.webp",
+        "assets/img/stills/hku-introductie-6.webp"
+      ],
+      "hidden": false,
+      "vertical": false
+    },
+    {
+      "id": "flamboyant",
+      "title": "Flamboyant",
+      "type": "film",
+      "category": "Commercial",
+      "year": "2024",
+      "client": "Flamboyant",
+      "duration": "0:40",
+      "cover": "assets/img/stills/flamboyant-5.webp",
+      "preview": "assets/previews/flamboyant.mp4",
+      "video": "assets/video/flamboyant.mp4",
+      "intro": "Zwart-wit campagnefilm over motoren en de clique erachter. Snelheid, sfeer en een merk dat niet voor iedereen is.",
+      "credits": [
+        [
+          "Creative direction & regie",
+          "Loek Jorna"
+        ],
+        [
+          "Camera, montage & kleur",
+          "Loek Jorna"
+        ]
+      ],
+      "stills": [
+        "assets/img/stills/flamboyant-1.webp",
+        "assets/img/stills/flamboyant-2.webp",
+        "assets/img/stills/flamboyant-3.webp",
+        "assets/img/stills/flamboyant-4.webp",
+        "assets/img/stills/flamboyant-5.webp",
+        "assets/img/stills/flamboyant-6.webp"
+      ],
+      "hidden": false,
+      "vertical": false
+    },
+    {
+      "id": "fattorino",
+      "title": "Fattorino",
+      "type": "film",
+      "category": "Brand film",
+      "year": "2024",
+      "client": "Fattorino",
+      "duration": "0:57",
+      "cover": "assets/img/stills/fattorino-2.webp",
+      "preview": "assets/previews/fattorino.mp4",
+      "video": "assets/video/fattorino.mp4",
+      "intro": "Bannerfilm voor Fattorino. De collectie in een warm interieur van boeken, hout en een basketbal: rustig tempo, rijke kleuren.",
+      "credits": [
+        [
+          "Creative direction & regie",
+          "Loek Jorna"
+        ],
+        [
+          "Camera, montage & kleur",
+          "Loek Jorna"
+        ]
+      ],
+      "stills": [
+        "assets/img/stills/fattorino-1.webp",
+        "assets/img/stills/fattorino-2.webp",
+        "assets/img/stills/fattorino-3.webp",
+        "assets/img/stills/fattorino-4.webp",
+        "assets/img/stills/fattorino-5.webp",
+        "assets/img/stills/fattorino-6.webp"
+      ],
+      "hidden": false,
+      "vertical": false
+    },
+    {
       "id": "are-we-real",
       "title": "ARE WE REAL?",
       "type": "film",
@@ -101,39 +296,6 @@ window.SITE = {
         "assets/img/stills/dare-to-dream-5.webp",
         "assets/img/stills/dare-to-dream-6.webp"
       ]
-    },
-    {
-      "id": "fattorino",
-      "title": "Fattorino",
-      "type": "film",
-      "category": "Brand film",
-      "year": "2024",
-      "client": "Fattorino",
-      "duration": "0:57",
-      "cover": "assets/img/stills/fattorino-2.webp",
-      "preview": "assets/previews/fattorino.mp4",
-      "video": "assets/video/fattorino.mp4",
-      "intro": "Bannerfilm voor Fattorino. De collectie in een warm interieur van boeken, hout en een basketbal: rustig tempo, rijke kleuren.",
-      "credits": [
-        [
-          "Creative direction & regie",
-          "Loek Jorna"
-        ],
-        [
-          "Camera, montage & kleur",
-          "Loek Jorna"
-        ]
-      ],
-      "stills": [
-        "assets/img/stills/fattorino-1.webp",
-        "assets/img/stills/fattorino-2.webp",
-        "assets/img/stills/fattorino-3.webp",
-        "assets/img/stills/fattorino-4.webp",
-        "assets/img/stills/fattorino-5.webp",
-        "assets/img/stills/fattorino-6.webp"
-      ],
-      "hidden": false,
-      "vertical": false
     },
     {
       "id": "glasup",
@@ -198,72 +360,6 @@ window.SITE = {
       "vertical": false
     },
     {
-      "id": "flamboyant",
-      "title": "Flamboyant",
-      "type": "film",
-      "category": "Commercial",
-      "year": "2024",
-      "client": "Flamboyant",
-      "duration": "0:40",
-      "cover": "assets/img/stills/flamboyant-5.webp",
-      "preview": "assets/previews/flamboyant.mp4",
-      "video": "assets/video/flamboyant.mp4",
-      "intro": "Zwart-wit campagnefilm over motoren en de clique erachter. Snelheid, sfeer en een merk dat niet voor iedereen is.",
-      "credits": [
-        [
-          "Creative direction & regie",
-          "Loek Jorna"
-        ],
-        [
-          "Camera, montage & kleur",
-          "Loek Jorna"
-        ]
-      ],
-      "stills": [
-        "assets/img/stills/flamboyant-1.webp",
-        "assets/img/stills/flamboyant-2.webp",
-        "assets/img/stills/flamboyant-3.webp",
-        "assets/img/stills/flamboyant-4.webp",
-        "assets/img/stills/flamboyant-5.webp",
-        "assets/img/stills/flamboyant-6.webp"
-      ],
-      "hidden": false,
-      "vertical": false
-    },
-    {
-      "id": "herfst-drift",
-      "title": "Herfst Drift",
-      "type": "film",
-      "category": "Short film",
-      "year": "2024",
-      "client": "Eigen werk",
-      "duration": "0:22",
-      "cover": "assets/img/stills/herfst-drift-4.webp",
-      "preview": "assets/previews/herfst-drift.mp4",
-      "video": "assets/video/herfst-drift.mp4",
-      "intro": "Een herfstverhaal met voice-over: van de kou buiten naar de warmte bij de haard, en weer terug.",
-      "credits": [
-        [
-          "Concept & regie",
-          "Loek Jorna"
-        ],
-        [
-          "Camera, montage & tekst",
-          "Loek Jorna"
-        ]
-      ],
-      "stills": [
-        "assets/img/stills/herfst-drift-1.webp",
-        "assets/img/stills/herfst-drift-2.webp",
-        "assets/img/stills/herfst-drift-3.webp",
-        "assets/img/stills/herfst-drift-4.webp",
-        "assets/img/stills/herfst-drift-5.webp",
-        "assets/img/stills/herfst-drift-6.webp"
-      ],
-      "hidden": false,
-      "vertical": false
-    },
-    {
       "id": "projector",
       "title": "Vibe One Beamer",
       "type": "film",
@@ -287,76 +383,6 @@ window.SITE = {
         "assets/img/stills/projector-3.webp",
         "assets/img/stills/projector-5.webp",
         "assets/img/stills/projector-6.webp"
-      ],
-      "hidden": false,
-      "vertical": false
-    },
-    {
-      "id": "hku-introductie",
-      "title": "HKU - Toelatingsfilm",
-      "type": "film",
-      "category": "Persoonlijke film",
-      "year": "2024",
-      "client": "HKU",
-      "duration": "1:35",
-      "cover": "assets/img/stills/hku-introductie-6.webp",
-      "preview": "assets/previews/hku-introductie.mp4",
-      "video": "assets/video/hku-introductie.mp4",
-      "intro": "Een persoonlijke introductiefilm, gemaakt voor de HKU. Wie ik ben, verteld in licht, kleur en ritme.",
-      "credits": [
-        [
-          "Concept, regie & camera",
-          "Loek Jorna"
-        ],
-        [
-          "Montage & kleur",
-          "Loek Jorna"
-        ]
-      ],
-      "stills": [
-        "assets/img/stills/hku-introductie-1.webp",
-        "assets/img/stills/hku-introductie-2.webp",
-        "assets/img/stills/hku-introductie-4.webp",
-        "assets/img/stills/hku-introductie-5.webp",
-        "assets/img/stills/hku-introductie-6.webp"
-      ],
-      "hidden": false,
-      "vertical": false
-    },
-    {
-      "id": "skate-store",
-      "title": "Skate Store",
-      "type": "film",
-      "category": "Commercial",
-      "year": "2024",
-      "client": "Skatewinkel",
-      "duration": "0:33",
-      "cover": "assets/img/stills/skate-store-s11.webp",
-      "preview": "assets/previews/skate-store.mp4",
-      "video": "assets/video/skate-store.mp4",
-      "intro": "Een winkelfilm over boards, sneakers en de straat eromheen: van de muur in de shop tot een push onder de brug.",
-      "credits": [
-        [
-          "Creative direction & regie",
-          "Loek Jorna"
-        ],
-        [
-          "Camera, montage & kleur",
-          "Loek Jorna"
-        ]
-      ],
-      "stills": [
-        "assets/img/stills/skate-store-s01.webp",
-        "assets/img/stills/skate-store-s02.webp",
-        "assets/img/stills/skate-store-s03.webp",
-        "assets/img/stills/skate-store-s04.webp",
-        "assets/img/stills/skate-store-s05.webp",
-        "assets/img/stills/skate-store-s06.webp",
-        "assets/img/stills/skate-store-s07.webp",
-        "assets/img/stills/skate-store-s08.webp",
-        "assets/img/stills/skate-store-s09.webp",
-        "assets/img/stills/skate-store-s10.webp",
-        "assets/img/stills/skate-store-s11.webp"
       ],
       "hidden": false,
       "vertical": false
