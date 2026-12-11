@@ -331,20 +331,48 @@
     const f = document.getElementById('contact-form');
     if (!f) return;
     const status = f.querySelector('.form__status');
+    const b = f.querySelector('button[type=submit]');
+    /* Knop → rondje → vinkje: één vorm die verandert (motion-effects, 01) */
+    b.innerHTML = `<span class="form__label">${b.textContent}</span>
+      <svg class="form__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7.5 12.4l3 3 6-6.4"/></svg>`;
+    const full = () => b.offsetWidth;
+    const morph = state => {
+      if (state === 'idle') {
+        b.style.width = (b.dataset.w || full()) + 'px';
+        b.classList.remove('is-sending', 'is-sent', 'is-error');
+        b.addEventListener('transitionend', () => { if (!b.classList.contains('is-sending')) b.style.width = ''; }, { once: true });
+        return;
+      }
+      if (state === 'sending') {
+        b.dataset.w = full();
+        b.style.width = b.dataset.w + 'px';
+        void b.offsetWidth; // eerst de huidige breedte vastzetten, dan pas krimpen
+        b.style.width = b.offsetHeight + 'px';
+      }
+      b.classList.toggle('is-sending', state === 'sending');
+      b.classList.toggle('is-sent', state === 'sent');
+      b.classList.toggle('is-error', state === 'error');
+    };
     f.addEventListener('submit', async e => {
       e.preventDefault();
-      const b = f.querySelector('button[type=submit]');
-      b.disabled = true; status.textContent = 'Versturen…';
+      b.disabled = true; morph('sending'); status.textContent = 'Versturen…';
+      let ok = false;
       try {
         const res = await fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
           method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f)
         });
-        if (!res.ok) throw 0;
-        f.reset(); status.textContent = 'Verstuurd. Ik reageer meestal binnen een paar dagen.';
-      } catch {
+        /* FormSubmit geeft soms HTTP 200 terug terwijl er niets verstuurd is: kijk daarom ook naar "success" */
+        const data = await res.json().catch(() => ({}));
+        ok = res.ok && String(data.success) === 'true';
+      } catch {}
+      if (ok) {
+        f.reset(); morph('sent'); status.textContent = 'Verstuurd. Ik reageer meestal binnen een paar dagen.';
+        setTimeout(() => { morph('idle'); b.disabled = false; }, 2800);
+      } else {
+        morph('error');
         status.innerHTML = `Dat lukte niet. Mail me direct: <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>`;
+        setTimeout(() => { morph('idle'); b.disabled = false; }, 600);
       }
-      b.disabled = false;
     });
   }
 

@@ -12,6 +12,7 @@
   --dim: rgba(242, 241, 236, .5);
   --line: rgba(242, 241, 236, .12);
   --light: #e4e3df;
+  --accent: #d4161f; /* rood uit het logo, alleen voor beweging en accenten */
   --ink: #15161a;
   --mono: 'Space Mono', ui-monospace, monospace;
   --serif: 'Newsreader', 'Times New Roman', serif;
@@ -397,3 +398,68 @@ html { scroll-behavior: smooth; }
 .logo { display: inline-flex; align-items: center; gap: 10px; }
 .logo__mark { width: 22px; height: 22px; flex: none; transition: transform .3s ease; }
 .logo:hover .logo__mark { transform: scale(1.08); }
+
+/* ================= Motion (zie MOTION.md) ================= */
+
+/* 16 Particle logo: intro bij het eerste bezoek */
+.intro { position: fixed; inset: 0; z-index: 100; width: 100vw; height: 100vh; pointer-events: none; }
+.intro-on .logo__mark { visibility: hidden; }
+.intro-on { overflow: hidden; }
+
+/* 09 Masked type: titel begint als omlijning en vult zich van onder naar boven */
+.motion-mask .hero__title {
+  position: relative; color: transparent;
+  -webkit-text-stroke: 1px rgba(242, 241, 236, .7);
+  background: linear-gradient(var(--fg), var(--fg)) 0 100% / 100% 0 no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+}
+.motion-mask .hero__title::after { /* rode markeerlijn met blokje die de rand van de vulling volgt */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; margin-bottom: -3px; opacity: 0;
+  background: linear-gradient(var(--accent), var(--accent)) 100% 50% / 7px 7px no-repeat,
+              linear-gradient(var(--accent), var(--accent)) 0 50% / 100% 1px no-repeat;
+}
+.motion-mask .hero__sub { display: inline-block; clip-path: inset(0 0 100% 0); transform: translateY(.7em); }
+.motion-go.motion-mask .hero__title { animation: lj-fill 1.35s cubic-bezier(.65, 0, .35, 1) .45s forwards; }
+.motion-go.motion-mask .hero__title::after { animation: lj-mark 1.35s cubic-bezier(.65, 0, .35, 1) .45s forwards; }
+.motion-go.motion-mask .hero__sub { animation: lj-cut .8s cubic-bezier(.2, .7, .2, 1) 1.4s forwards; }
+@keyframes lj-fill {
+  to { background-size: 100% 100%; -webkit-text-stroke-color: rgba(242, 241, 236, 0); }
+}
+@keyframes lj-mark {
+  0% { bottom: 0; opacity: 1; } 85% { opacity: 1; } 100% { bottom: 100%; opacity: 0; }
+}
+@keyframes lj-cut { to { clip-path: inset(0); transform: none; } }
+
+/* 12 Image reveal: zeven lamellen trekken zich terug naar hun eigen middenlijn */
+.slats { position: absolute; inset: 0; z-index: 2; display: flex; pointer-events: none; }
+.slats i {
+  flex: 1; margin-right: -1px; background: var(--bg-2);
+  box-shadow: inset 1px 0 rgba(242, 241, 236, .07);
+  transform-origin: 50% 50%;
+  transition: transform .9s cubic-bezier(.65, 0, .35, 1) calc(var(--s) * 85ms + 120ms);
+}
+.is-revealed .slats i { transform: scaleX(0); }
+
+/* 01 Knop → rondje → vinkje (contactformulier) */
+.form__submit {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  height: 46px; padding: 0 26px; overflow: hidden; white-space: nowrap;
+  transition: background .25s, color .25s, width .55s cubic-bezier(.65, 0, .35, 1), border-radius .55s cubic-bezier(.65, 0, .35, 1), border-color .3s;
+}
+.form__submit:disabled { opacity: 1; cursor: default; }
+.form__label { transition: opacity .2s; }
+.form__icon {
+  position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+  fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0;
+}
+.form__icon circle { stroke-dasharray: 57; stroke-dashoffset: 42; transform-origin: 50% 50%; }
+.form__icon path { stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .45s cubic-bezier(.65, 0, .35, 1) .15s; }
+.form__submit.is-sending, .form__submit.is-sent, .form__submit.is-error { border-radius: 50%; padding: 0; background: none; color: var(--fg); }
+.is-sending .form__label, .is-sent .form__label, .is-error .form__label { opacity: 0; }
+.is-sending .form__icon, .is-sent .form__icon { opacity: 1; transition: opacity .2s .3s; }
+.is-sending .form__icon circle { animation: lj-spin .8s linear infinite; }
+.is-sent .form__icon circle { stroke-dashoffset: 0; stroke: var(--accent); transition: stroke-dashoffset .4s; }
+.is-sent .form__icon path { stroke-dashoffset: 0; }
+.form__submit.is-error { border-color: var(--accent); animation: lj-shake .4s; }
+@keyframes lj-spin { to { transform: rotate(360deg); } }
+@keyframes lj-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
