@@ -44,6 +44,10 @@
   .job .meter { height:3px; background:var(--line); margin-top:8px; } .job .meter i { display:block; height:100%; background:var(--warn); transition:width .4s; }
 
   .row { display:grid; grid-template-columns:22px 96px 1fr auto; gap:14px; align-items:center; padding:10px; background:var(--bg2); margin-bottom:6px; border:1px solid transparent; }
+  .reel__row { display:grid; grid-template-columns:minmax(0,360px) 1fr; gap:14px; align-items:start; margin-top:6px; }
+  .reel video { width:100%; aspect-ratio:16/9; background:#000; display:block; }
+  .reel__side { display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+  @media (max-width:720px){ .reel__row{grid-template-columns:1fr} }
   .row.dragging { opacity:.4; } .row.target { border-color:var(--fg); }
   .row.hidden-p { opacity:.55; }
   .handle { cursor:grab; color:var(--dim); text-align:center; user-select:none; font-size:16px; }
@@ -191,7 +195,16 @@ function save() {
   clearTimeout(saveT);
   saveT = setTimeout(async () => {
     const r = await fetch('/api/site', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(site) });
-    r.ok ? status('Opgeslagen ✓', 'ok') : status('Opslaan mislukt', '');
+    const j = r.ok ? await r.json().catch(() => ({})) : {};
+    if (!r.ok) return status('Opslaan mislukt', '');
+    if (!j.reel) return status('Opgeslagen ✓', 'ok');
+    status('Opgeslagen ✓ · header-video wordt bijgewerkt…', 'busy');
+    const poll = setInterval(async () => {
+      const s2 = await (await fetch('/api/status')).json();
+      if (s2.reel.busy) return;
+      clearInterval(poll);
+      status(s2.reel.error ? 'Header-video bijwerken mislukt' : 'Opgeslagen ✓ · header-video bijgewerkt', s2.reel.error ? '' : 'ok');
+    }, 1500);
   }, 450);
 }
 
@@ -242,6 +255,17 @@ function editor(p, i) {
         <div class="addpic" data-addpic>+ foto’s<br>toevoegen</div>
       </div>
     </div>
+    ${p.video && !p.vertical ? `<div class="reel">
+      <span class="lbl">Moment voor header-video · spoel naar het shot dat je wilt (liefst zonder tekst in beeld)</span>
+      <div class="reel__row">
+        <video src="${src(p.video)}#t=${p.reelStart ?? ''}" controls muted preload="metadata" playsinline data-reelvid></video>
+        <div class="reel__side">
+          <button class="small" data-reeluse>Gebruik dit moment</button>
+          <label><span>Seconde (leeg = automatisch)</span><input data-reelstart inputmode="decimal" placeholder="automatisch" value="${p.reelStart ?? ''}"></label>
+          <button class="small" data-reelauto>Automatisch kiezen</button>
+        </div>
+      </div>
+    </div>` : ''}
     <div class="ed-foot">
       <span>${p.video ? `<a href="${src(p.video)}" target="_blank">Film bekijken ↗</a> · ` : ''}<a href="/project.html?id=${p.id}" target="_blank">Projectpagina ↗</a></span>
       <button class="small danger" data-del="${i}">Project verwijderen</button>
@@ -252,6 +276,11 @@ function editor(p, i) {
 $('#list').addEventListener('input', e => {
   const ed = e.target.closest('[data-ed]'); if (!ed) return;
   const p = site.projects[+ed.dataset.ed];
+  if (e.target.hasAttribute('data-reelstart')) {
+    const v = parseFloat(e.target.value.replace(',', '.'));
+    if (isNaN(v)) delete p.reelStart; else p.reelStart = Math.max(0, Math.round(v * 10) / 10);
+    return save();
+  }
   if (e.target.dataset.f) p[e.target.dataset.f] = e.target.value;
   if (e.target.hasAttribute('data-credits')) p.credits = e.target.value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const k = l.indexOf(':'); return k > 0 ? [l.slice(0, k).trim(), l.slice(k + 1).trim()] : [l, 'Loek Jorna']; });
   const row = ed.previousElementSibling;
@@ -282,6 +311,12 @@ $('#list').addEventListener('click', e => {
   if (t.dataset.sr) return sw(+t.dataset.sr, 1);
   if (t.dataset.sx) { const [gone] = p.stills.splice(+t.dataset.sx, 1); if (gone === p.cover && p.stills[0]) p.cover = p.stills[0]; save(); return render(); }
   if (t.closest('[data-addpic]')) { picTarget = p; return $('#picInput').click(); }
+  if (t.hasAttribute('data-reeluse') || t.hasAttribute('data-reelauto')) {
+    const inp = ed.querySelector('[data-reelstart]');
+    if (t.hasAttribute('data-reelauto')) { delete p.reelStart; inp.value = ''; }
+    else { p.reelStart = Math.round(ed.querySelector('[data-reelvid]').currentTime * 10) / 10; inp.value = p.reelStart; }
+    return save();
+  }
   if (t.dataset.del) {
     ask('Project verwijderen?', `“${p.title}” verdwijnt van de site. De bestanden blijven bewaard in de map, dus je kunt het later terugzetten via Claude.`, 'Verwijder', () => {
       P.splice(+t.dataset.del, 1); open = null; save(); render();
@@ -397,7 +432,9 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.con
 $('#publishBtn').onclick = async () => {
   const { changes } = await (await fetch('/api/status')).json();
   modal.querySelector('h3').textContent = 'Zet de site online';
-  $('#modalText').textContent = changes ? `${changes} gewijzigde bestanden gaan naar loekjorna.nl. Na een minuutje is het live.` : 'Er is niets veranderd sinds de vorige keer.';
+  const st = await (await fetch('/api/status')).json();
+  $('#modalText').textContent = (changes ? `${changes} gewijzigde bestanden gaan naar loekjorna.nl. Na een minuutje is het live.` : 'Er is niets veranderd sinds de vorige keer.')
+    + (st.reel && st.reel.busy ? ' De header-video wordt nog gemaakt; online zetten wacht daar even op.' : '');
   const inp = $('#commitMsg'), lbl = inp.closest('label');
   lbl.hidden = false; lbl.querySelector('span').textContent = 'Korte omschrijving (optioneel)'; inp.value = '';
   $('#pubLog').hidden = true; $('#modalGo').textContent = 'Zet online'; $('#modalGo').disabled = !changes;

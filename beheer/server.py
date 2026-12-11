@@ -9,6 +9,11 @@ Start: dubbelklik Beheer.command in de websitemap.
 - /api/upload         : video of foto uploaden en automatisch omzetten
 - /api/jobs/<id>      : voortgang van het omzetten
 - /api/publish        : git commit + push naar GitHub (zet de site online)
+
+Header-video (assets/video/showreel-loop.mp4) wordt automatisch opnieuw gemaakt zodra er een
+project bijkomt of de volgorde/zichtbaarheid verandert: een kort fragment uit elk zichtbaar,
+liggend project, in de volgorde van de Werk-pagina (nieuwste eerst), maximaal 10.
+Per project kan in het beheer een eigen moment gekozen worden (veld reelStart, in seconden).
 """
 import json, os, re, shutil, subprocess, threading, time, uuid, webbrowser
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -48,6 +53,19 @@ def save_site(site):
             'window.PROJECTS = window.SITE.projects;\n'
             'window.ARCHIVE_EXTRA = window.SITE.archiveExtra || [];\n', 'utf-8')
         write_sitemap(site)
+        bump_data_version()
+
+
+def bump_data_version():
+    """Nieuw versienummer voor data/projects.js in de pagina's, zodat browsers niet de oude projectlijst tonen."""
+    v = time.strftime('%y%m%d%H%M%S')
+    for name in ('index.html', 'archive.html', 'project.html', 'over.html'):
+        f = ROOT / name
+        if f.exists():
+            t = f.read_text('utf-8')
+            n = re.sub(r'data/projects\.js(\?v=[^"\']*)?"', f'data/projects.js?v={v}"', t)
+            if n != t:
+                f.write_text(n, 'utf-8')
 
 
 def write_sitemap(site):
@@ -92,6 +110,79 @@ def to_webp(src, dst, max_w=1600, ss=None):
     run(cmd)
     run(['cwebp', '-quiet', '-q', '80', str(tmp), '-o', str(dst)])
     tmp.unlink(missing_ok=True)
+
+
+REEL = ROOT / 'assets' / 'video' / 'showreel-loop.mp4'
+REEL_POSTER = ROOT / 'assets' / 'img' / 'films' / 'showreel-poster.webp'
+REEL_STATE = ROOT / 'beheer' / 'showreel.json'
+REEL_LOCK = threading.Lock()
+REEL_INFO = {'busy': False, 'error': None}
+REEL_MAX, REEL_LEN = 10, 22.0   # maximaal 10 fragmenten, samen ongeveer 22 seconden
+
+
+def reel_clips(site):
+    clips = []
+    for p in site['projects']:
+        v = ROOT / (p.get('video') or '')
+        if p.get('hidden') or p.get('vertical') or not p.get('video') or not v.is_file() or v.stat().st_size == 0:
+            continue
+        start = p.get('reelStart')
+        clips.append((p['id'], v, float(start) if isinstance(start, (int, float)) else None))
+    return clips[:REEL_MAX]
+
+
+def reel_signature(clips):
+    return [[pid, int(v.stat().st_mtime), start] for pid, v, start in clips]
+
+
+def reel_needs_update(site):
+    clips = reel_clips(site)
+    if len(clips) < 2:
+        return False
+    try:
+        old = json.loads(REEL_STATE.read_text('utf-8'))
+    except Exception:  # noqa
+        old = None
+    return old != reel_signature(clips) or not REEL.exists()
+
+
+def build_showreel():
+    """Maak de header-video opnieuw uit de huidige projecten (alleen als er iets veranderd is)."""
+    with REEL_LOCK:
+        site = load_site()
+        if not reel_needs_update(site):
+            return False
+        REEL_INFO.update(busy=True, error=None)
+        try:
+            clips = reel_clips(site)
+            seg = max(1.8, min(3.0, REEL_LEN / len(clips)))
+            cmd, parts = ['ffmpeg', '-v', 'error', '-y'], []
+            for i, (pid, v, chosen) in enumerate(clips):
+                dur = probe(v)
+                # zelf gekozen moment ("Moment voor header-video" in het beheer), anders een moment uit het midden
+                start = max(0.0, min(dur * 0.4 if chosen is None else chosen, dur - seg - 0.1))
+                cmd += ['-ss', f'{start:.2f}', '-t', f'{seg:.2f}', '-i', str(v)]
+                parts.append(f'[{i}:v]scale=1600:900:force_original_aspect_ratio=increase,crop=1600:900,'
+                             f'fps=25,setsar=1,format=yuv420p[v{i}]')
+            graph = ';'.join(parts) + ';' + ''.join(f'[v{i}]' for i in range(len(clips))) + \
+                f'concat=n={len(clips)}:v=1:a=0[out]'
+            tmp = REEL.with_name('showreel-loop.tmp.mp4')
+            run(cmd + ['-filter_complex', graph, '-map', '[out]', '-an', '-c:v', 'libx264', '-crf', '25',
+                       '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(tmp)])
+            tmp.replace(REEL)
+            to_webp(REEL, REEL_POSTER, max_w=1600, ss=0.4)
+            REEL_STATE.write_text(json.dumps(reel_signature(clips)), 'utf-8')
+            return True
+        except Exception as e:  # noqa
+            REEL_INFO['error'] = str(e)
+            REEL.with_name('showreel-loop.tmp.mp4').unlink(missing_ok=True)
+            return False
+        finally:
+            REEL_INFO['busy'] = False
+
+
+def build_showreel_async():
+    threading.Thread(target=build_showreel, daemon=True).start()
 
 
 ADD_LOCK = threading.Lock()   # zodat twee video's tegelijk elkaar niet overschrijven
@@ -149,6 +240,8 @@ def process_video(job_id, src, title):
             site = load_site()
             site['projects'].insert(0, project)
             save_site(site)
+        step('Header-video bijwerken', 94)
+        build_showreel()
         job.update(step='Klaar', pct=100, done=True, project=project)
     except Exception as e:  # noqa
         ph = ROOT / 'assets' / 'video' / f'{locals().get("pid", "")}.mp4'
@@ -193,10 +286,46 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(JOBS.get(u.path.rsplit('/', 1)[-1], {'error': 'Onbekend'}))
         if u.path == '/api/status':
             out = subprocess.run(['git', 'status', '--porcelain'], cwd=ROOT, capture_output=True, text=True).stdout
-            return self.send_json({'changes': len([l for l in out.splitlines() if l.strip()])})
+            return self.send_json({'changes': len([l for l in out.splitlines() if l.strip()]),
+                                   'reel': REEL_INFO})
         if u.path in ('/beheer', '/beheer/'):
             self.path = '/beheer/index.html'
+        if self.headers.get('Range') and u.path.endswith(('.mp4', '.mov', '.webm')):
+            return self.send_range(u.path)
         return super().do_GET()
+
+    def send_range(self, path):
+        """Video in stukjes sturen, zodat je in de beheerpagina kunt spoelen."""
+        f = Path(self.translate_path(path))
+        if not f.is_file():
+            return self.send_error(404)
+        size = f.stat().st_size
+        m = re.match(r'bytes=(\d*)-(\d*)', self.headers.get('Range', ''))
+        if not m or (not m.group(1) and not m.group(2)):
+            return super().do_GET()
+        if m.group(1):
+            start = int(m.group(1)); end = int(m.group(2)) if m.group(2) else size - 1
+        else:
+            start = max(0, size - int(m.group(2))); end = size - 1
+        end = min(end, size - 1)
+        if start > end:
+            self.send_response(416); self.send_header('Content-Range', f'bytes */{size}'); self.end_headers(); return
+        self.send_response(206)
+        self.send_header('Content-Type', self.guess_type(str(f)))
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
+        self.send_header('Content-Length', str(end - start + 1))
+        self.end_headers()
+        with open(f, 'rb') as fh:
+            fh.seek(start); left = end - start + 1
+            try:
+                while left > 0:
+                    chunk = fh.read(min(left, 1 << 20))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk); left -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
     def do_POST(self):
         if not self.local_only():
@@ -210,7 +339,10 @@ class Handler(SimpleHTTPRequestHandler):
             if not isinstance(site.get('projects'), list):
                 return self.send_json({'error': 'Ongeldige gegevens'}, 400)
             save_site(site)
-            return self.send_json({'ok': True})
+            reel = reel_needs_update(site)
+            if reel:
+                build_showreel_async()
+            return self.send_json({'ok': True, 'reel': reel})
 
         if u.path == '/api/upload':
             kind = q.get('kind', ['video'])[0]
@@ -246,6 +378,8 @@ class Handler(SimpleHTTPRequestHandler):
         if u.path == '/api/publish':
             body = json.loads(self.rfile.read(length) or b'{}')
             msg = (body.get('message') or 'Website bijgewerkt via beheer').strip()[:200]
+            with REEL_LOCK:  # wacht tot een header-video die nog gemaakt wordt klaar is
+                pass
             log = []
             for cmd in (['git', 'add', '-A'], ['git', 'commit', '-m', msg], ['git', 'push', 'origin', 'HEAD']):
                 r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
