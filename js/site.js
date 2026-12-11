@@ -258,28 +258,39 @@
     }));
   }
 
-  /* ---------- ARCHIEF: versleepbaar canvas ---------- */
+  
   function renderArchive() {
     const stage = document.querySelector('.canvas');
     const world = stage.querySelector('.canvas__world');
-    const imgs = [...new Set([...P.flatMap(p => p.stills), ...(window.ARCHIVE_EXTRA || [])])];
+    /* Elke still wordt een indexkaart met catalogusnummer (op volgorde van de projecten) */
+    let no = 0;
+    const items = [];
+    P.forEach(p => (p.stills || []).forEach((src, j) => items.push({ src, p, j, n: p.stills.length, no: ++no })));
+    (window.ARCHIVE_EXTRA || []).forEach((src, j, all) => items.push({ src, p: { title: 'Los materiaal', category: 'Diversen', year: '', client: '' }, j, n: all.length, no: ++no }));
+    const nr = n => 'LJ ' + String(n).padStart(4, '0');
+    const imgs = items;
     // vaste "willekeur" zodat de indeling bij elk bezoek hetzelfde is
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     for (let i = imgs.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [imgs[i], imgs[j]] = [imgs[j], imgs[i]]; }
 
-    const cols = 9, cellW = 340, cellH = 300;
+    const cols = 9, cellW = 360, cellH = 360;
     const rows = Math.ceil(imgs.length / cols);
     const W = cols * cellW, H = rows * cellH;
     world.style.width = W + 'px';
     world.style.height = H + 'px';
     world.innerHTML = imgs.map((src, i) => {
       const c = i % cols, r = Math.floor(i / cols);
-      const w = 130 + Math.round(rnd() * 120);
-      const x = c * cellW + rnd() * (cellW - w), y = r * cellH + rnd() * (cellH - w * 0.9);
+      const it = src, p = it.p;
+      const w = 210 + Math.round(rnd() * 70);
+      const x = c * cellW + rnd() * (cellW - w), y = r * cellH + rnd() * (cellH - w * 1.05);
       const rot = (rnd() * 8 - 4).toFixed(1);
-      return `<button class="card" style="left:${x}px;top:${y}px;width:${w}px;--r:${rot}deg;--d:${(i % 12) * 60}ms" data-i="${i}" aria-label="Beeld ${i + 1} vergroten">
-        <img src="${src}" alt="" loading="lazy" draggable="false"></button>`;
+      return `<button class="card" style="left:${x}px;top:${y}px;width:${w}px;--r:${rot}deg;--d:${(i % 12) * 60}ms" data-i="${i}" aria-label="Still ${it.j + 1} van ${esc(p.title)} vergroten">
+        <span class="card__head"><span>${esc(p.title)}</span><span>${nr(it.no)}</span></span>
+        <img src="${it.src}" alt="" loading="lazy" draggable="false">
+        <span class="card__meta"><span>Still ${it.j + 1}/${it.n}${p.category ? ' · ' + esc(p.category) : ''}</span><span>${p.year ? p.year + '/' : ''}${String(it.no).padStart(4, '0')}</span></span>
+        ${p.client ? `<span class="card__client">Opdrachtgever: ${esc(p.client)}</span>` : ''}
+        <span class="card__hole" aria-hidden="true"></span></button>`;
     }).join('');
     world.querySelectorAll('img').forEach(im => {
       const done = () => im.closest('.card').classList.add('is-in');
@@ -322,7 +333,7 @@
     });
     world.addEventListener('click', e => {
       const c = e.target.closest('.card');
-      if (c && moved < 6) lightbox(imgs, +c.dataset.i);
+      if (c && moved < 6) lightbox(imgs.map(it => it.src), +c.dataset.i);
     });
   }
 
