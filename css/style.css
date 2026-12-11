@@ -470,3 +470,19 @@ html { scroll-behavior: smooth; }
 .form__submit.is-error { border-color: var(--accent); animation: lj-shake .4s; }
 @keyframes lj-spin { to { transform: rotate(360deg); } }
 @keyframes lj-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* ---------- 404 ---------- */
+.notfound { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; max-width: var(--max); margin: 0 auto; padding: 120px var(--pad) 80px; }
+.notfound__title { margin: 18px 0 20px; max-width: 14ch; font: 300 clamp(40px, 7vw, 96px)/1 var(--serif); }
+.notfound__text { max-width: 44ch; margin: 0 0 34px; font: 300 18px/1.45 var(--serif); color: rgba(242, 241, 236, .8); }
+.notfound__links { display: flex; gap: 14px; flex-wrap: wrap; margin: 0; }
+.notfound__btn { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 14px 24px; border: 1px solid var(--fg); transition: background .25s, color .25s; }
+.notfound__btn:hover { background: var(--fg); color: var(--bg); }
+.notfound__btn--ghost { border-color: var(--line); }
+
+/* ---------- Mobiel: leesbare bovenbalk op het Archief en grotere tikvlakken ---------- */
+@media (max-width: 820px) {
+  .light .top::before { display: block; background: linear-gradient(var(--light) 45%, transparent); opacity: .92; }
+  .menu-btn, .logo { padding: 10px 0; margin: -10px 0; }
+  .tile__title a, .about__facts a, .about__social a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+}

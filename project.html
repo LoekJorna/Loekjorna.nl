@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Project — Loek Jorna</title>
+  <script>/* Oude projectlinks doorsturen naar de vaste projectpagina */
+    (function () { var i = new URLSearchParams(location.search).get('id'); if (i && /^[a-z0-9-]+$/.test(i)) location.replace('werk/' + i + '.html' + location.hash); })();</script>
   <meta name="description" content="Loek Jorna is een creative met een camera. Brand films, commercials en korte films: hij denkt mee en maakt het.">
   <meta property="og:title" content="Loek Jorna — Creative &amp; videograaf">
   <meta property="og:description" content="Brand films, commercials en korte films. Ik denk mee en maak het.">
@@ -19,13 +21,13 @@
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2">
   <link rel="preload" href="assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=41">
+  <link rel="stylesheet" href="css/style.css?v=42">
 </head>
 <body data-page="project">
-  <!-- Alles op deze pagina komt uit data/projects.js (project.html?id=...) -->
+  <!-- Oud adres: stuurt door naar werk/<id>.html (die pagina's maakt het beheer automatisch) -->
   <main id="main" class="project"></main>
   <script src="data/projects.js?v=261211144351"></script>
-  <script src="js/site.js?v=40"></script>
+  <script src="js/site.js?v=41"></script>
   <script src="js/motion.js?v=2"></script>
 </body>
 </html>

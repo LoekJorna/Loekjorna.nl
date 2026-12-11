@@ -16,7 +16,7 @@ Alles wordt meteen opgeslagen op je Mac. Pas als je op "Zet online" drukt, gaat 
 Stoppen: sluit het Terminal-venster.
 
 ## Pagina's
-- `index.html`: Werk (showreel + mozaïek) · `project.html?id=...`: project · `archive.html`: Archief · `over.html`: Over & contact
+- `index.html`: Werk (showreel + mozaïek) · `werk/<id>.html`: project (automatisch gemaakt door het beheer bij opslaan, met de tekst al in de HTML voor Google; oude `project.html?id=...` links sturen hierheen door) · `archive.html`: Archief · `over.html`: Over & contact · `404.html`: pagina niet gevonden
 
 ## Techniek
 - Gegevens: `data/site.json` → het beheer maakt daar automatisch `data/projects.js` van

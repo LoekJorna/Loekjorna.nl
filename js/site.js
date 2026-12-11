@@ -31,7 +31,7 @@
   ];
   const active = page === 'project' ? 'werk' : page;
   document.body.insertAdjacentHTML('afterbegin', `
-    <a class="skip" href="#main">Naar inhoud</a>
+    <a class="skip" href="${location.pathname}#main">Naar inhoud</a>
     <header class="top">
       <a href="index.html" class="logo" aria-label="Loek Jorna, naar Werk"><svg class="logo__mark" viewBox="0 0 256 256" aria-hidden="true"><g fill="currentColor"><path d="M24 80V24h56v32H56v24z"/><path d="M176 24h56v56h-32V56h-24z"/><path d="M24 100h32v100h56v32H24z"/><path d="M200 100h32v76a56 56 0 0 1-56 56h-32v-32h32a24 24 0 0 0 24-24z"/></g><circle cx="128" cy="124" r="22" fill="#d4161f"/></svg>LOEK<span>/</span>JORNA</a>
       <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
@@ -135,14 +135,14 @@
     if (cnt) cnt.textContent = `${pad(P.length)} projecten · ${[...new Set(P.map(p => p.category))].slice(0, 4).join(' · ')}`;
     grid.innerHTML = P.map((p, i) => `
       <article class="tile" style="--d:${i * 70}ms">
-        <a href="project.html?id=${p.id}" class="tile__media" aria-label="${esc(p.title)} bekijken">
+        <a href="werk/${p.id}.html" class="tile__media" aria-label="${esc(p.title)} bekijken">
           <img src="${p.cover}" alt="" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'}>
           ${reduced ? '' : `<video muted loop playsinline preload="none" data-src="${p.preview}"></video>`}
         </a>
         <div class="tile__cap">
           <span class="tile__no">${pad(i + 1)}</span>
           <div>
-            <h2 class="tile__title"><a href="project.html?id=${p.id}">${esc(p.title)}</a></h2>
+            <h2 class="tile__title"><a href="werk/${p.id}.html">${esc(p.title)}</a></h2>
             <p class="tile__meta">${esc(p.category)} · ${p.year}</p>
           </div>
         </div>
@@ -201,8 +201,10 @@
 
   /* ---------- PROJECT ---------- */
   function renderProject() {
-    const id = new URLSearchParams(location.search).get('id');
+    const id = document.body.dataset.id || new URLSearchParams(location.search).get('id');
     const p = ALL.find(p => p.id === id) || P[0];
+    /* Oude adressen (project.html?id=...) naar de vaste projectpagina sturen */
+    if (!document.body.dataset.id && p && location.protocol !== 'file:') { location.replace(`werk/${p.id}.html${location.hash}`); return; }
     const L = p.hidden ? ALL : P, idx = L.indexOf(p);
     if (!p) return;
     document.title = `${p.title} — ${p.category} door Loek Jorna`;
@@ -212,7 +214,7 @@
     setMeta('meta[property="og:description"]', 'content', desc);
     setMeta('meta[property="og:title"]', 'content', document.title);
     setMeta('meta[property="og:image"]', 'content', 'https://loekjorna.nl/' + p.cover);
-    const can = document.createElement('link'); can.rel = 'canonical'; can.href = `https://loekjorna.nl/project.html?id=${p.id}`; document.head.append(can);
+    if (!document.querySelector('link[rel="canonical"]')) { const can = document.createElement('link'); can.rel = 'canonical'; can.href = `https://loekjorna.nl/werk/${p.id}.html`; document.head.append(can); }
     const prev = L[(idx - 1 + L.length) % L.length], next = L[(idx + 1) % L.length];
     const meta = [['Categorie', p.category], ['Jaar', p.year], [p.type === 'foto' ? 'Opdrachtgever' : 'Opdrachtgever', p.client]];
     if (p.duration) meta.push(['Duur', p.duration]);
@@ -243,8 +245,8 @@
       </section>
 
       <nav class="pager" aria-label="Andere projecten">
-        <a href="project.html?id=${prev.id}" class="pager__link"><span class="label">← Vorige</span>${esc(prev.title)}</a>
-        <a href="project.html?id=${next.id}" class="pager__link pager__link--next"><span class="label">Volgende →</span>${esc(next.title)}</a>
+        <a href="werk/${prev.id}.html" class="pager__link"><span class="label">← Vorige</span>${esc(prev.title)}</a>
+        <a href="werk/${next.id}.html" class="pager__link pager__link--next"><span class="label">Volgende →</span>${esc(next.title)}</a>
       </nav>`;
 
     const v = document.querySelector('.player video');

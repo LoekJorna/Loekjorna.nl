@@ -53,13 +53,19 @@ def save_site(site):
             'window.PROJECTS = window.SITE.projects;\n'
             'window.ARCHIVE_EXTRA = window.SITE.archiveExtra || [];\n', 'utf-8')
         write_sitemap(site)
-        bump_data_version()
+        v = bump_data_version()
+        write_project_pages(site, v)
 
 
 def bump_data_version():
     """Nieuw versienummer voor data/projects.js in de pagina's, zodat browsers niet de oude projectlijst tonen."""
     v = time.strftime('%y%m%d%H%M%S')
-    for name in ('index.html', 'archive.html', 'project.html', 'over.html'):
+    _bump_pages(v)
+    return v
+
+
+def _bump_pages(v):
+    for name in ('index.html', 'archive.html', 'project.html', 'over.html', '404.html'):
         f = ROOT / name
         if f.exists():
             t = f.read_text('utf-8')
@@ -72,12 +78,136 @@ def write_sitemap(site):
     """sitemap.xml voor Google: vaste pagina's + elk zichtbaar project."""
     base = 'https://loekjorna.nl/'
     urls = [base, base + 'over.html', base + 'archive.html']
-    urls += [f"{base}project.html?id={p['id']}" for p in site['projects'] if not p.get('hidden')]
+    urls += [f"{base}werk/{p['id']}.html" for p in site['projects'] if not p.get('hidden')]
     day = time.strftime('%Y-%m-%d')
     body = ''.join(f'  <url><loc>{u}</loc><lastmod>{day}</lastmod></url>\n' for u in urls)
     (ROOT / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + body + '</urlset>\n', 'utf-8')
+
+
+def _h(s):
+    return (str(s if s is not None else '').replace('&', '&amp;').replace('<', '&lt;')
+            .replace('>', '&gt;').replace('"', '&quot;'))
+
+
+def _asset_versions():
+    """Versienummers van css/js uit index.html overnemen, zodat de projectpagina's dezelfde bestanden laden."""
+    t = (ROOT / 'index.html').read_text('utf-8')
+    get = lambda name: (re.search(re.escape(name) + r'\?v=([^"\']+)', t) or [None, '1'])[1]
+    return get('css/style.css'), get('js/site.js'), get('js/motion.js')
+
+
+def write_project_pages(site, v=None):
+    """Elk project krijgt een vaste pagina werk/<id>.html met de tekst al in de HTML,
+    zodat Google hem kan lezen (de oude project.html?id=... stuurt hierheen door)."""
+    out = ROOT / 'werk'
+    out.mkdir(exist_ok=True)
+    v = v or time.strftime('%y%m%d%H%M%S')
+    css_v, site_v, motion_v = _asset_versions()
+    all_p = site['projects']
+    vis = [p for p in all_p if not p.get('hidden')]
+    keep = set()
+    for p in all_p:
+        pid = p['id']
+        L = all_p if p.get('hidden') else vis
+        i = L.index(p)
+        prev, nxt = L[(i - 1) % len(L)], L[(i + 1) % len(L)]
+        cat = p.get('category') or 'Film'
+        title = f"{p['title']} — {cat} door Loek Jorna"
+        desc = (p.get('intro') or f"{p['title']}: {str(cat).lower()} van Loek Jorna ({p.get('year', '')}).")[:160]
+        url = f'https://loekjorna.nl/werk/{pid}.html'
+        img = 'https://loekjorna.nl/' + (p.get('cover') or 'assets/img/films/og.jpg')
+        meta = [('Categorie', cat), ('Jaar', p.get('year', '')), ('Opdrachtgever', p.get('client', ''))]
+        if p.get('duration'):
+            meta.append(('Duur', p['duration']))
+        cls = ' player--vertical' if p.get('vertical') else ''
+        cls += ' player--photo' if p.get('type') == 'foto' else ''
+        if p.get('type') == 'film':
+            player = (f'<video src="{_h(p.get("video"))}" poster="{_h(p.get("cover"))}" playsinline preload="metadata"></video>\n'
+                      f'      <button class="player__play" aria-label="Speel {_h(p["title"])} af"><span>▶</span></button>')
+        else:
+            player = f'<img src="{_h(p.get("cover"))}" alt="{_h(p["title"])}">'
+        scls = (' stills--photo' if p.get('type') == 'foto' else '') + (' stills--vertical' if p.get('vertical') else '')
+        stills = ''.join(f'<a href="{_h(s)}" class="still" data-lb="{j}"><img src="{_h(s)}" alt="Still {j + 1} uit {_h(p["title"])}" loading="lazy"></a>'
+                         for j, s in enumerate(p.get('stills') or []))
+        credits = ''.join(f'<div><dt>{_h(k)}</dt><dd>{_h(val)}</dd></div>' for k, val in (p.get('credits') or []))
+        ld = {'@context': 'https://schema.org', '@type': 'CreativeWork', 'name': p['title'], 'url': url,
+              'description': desc, 'image': img, 'genre': cat, 'inLanguage': 'nl',
+              'creator': {'@type': 'Person', '@id': 'https://loekjorna.nl/#loek', 'name': 'Loek Jorna'}}
+        if p.get('year'):
+            ld['dateCreated'] = str(p['year'])
+        if p.get('client') and p['client'] not in ('Eigen werk', 'Spec Project'):
+            ld['sourceOrganization'] = {'@type': 'Organization', 'name': p['client']}
+        robots = '\n  <meta name="robots" content="noindex">' if p.get('hidden') else ''
+        pid_h = _h(pid)
+        ld_s = json.dumps(ld, ensure_ascii=False).replace('</', '<\\/')
+        meta_s = ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (k, _h(val)) for k, val in meta)
+        t_title, t_intro = _h(p['title']), _h(p.get('intro', ''))
+        prev_id, prev_t, next_id, next_t = _h(prev['id']), _h(prev['title']), _h(nxt['id']), _h(nxt['title'])
+        page = f'''<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>{_h(title)}</title>
+  <meta name="description" content="{_h(desc)}">{robots}
+  <link rel="canonical" href="{url}">
+  <meta property="og:title" content="{_h(title)}">
+  <meta property="og:description" content="{_h(desc)}">
+  <meta property="og:image" content="{_h(img)}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:type" content="video.other">
+  <meta property="og:site_name" content="Loek Jorna">
+  <meta property="og:locale" content="nl_NL">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{ld_s}</script>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <meta name="theme-color" content="#0b1a2e">
+  <link rel="icon" href="assets/icons/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png?v=2" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2">
+  <link rel="preload" href="assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/space-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v={css_v}">
+</head>
+<body data-page="project" data-id="{pid_h}">
+  <!-- AUTOMATISCH GEMAAKT door het beheer uit data/site.json. Pas niet hier aan maar in het beheer. -->
+  <main id="main" class="project">
+    <div class="player{cls}">
+      {player}
+    </div>
+    <section class="info">
+      <div class="info__main">
+        <h1 class="info__title">{t_title}</h1>
+        <dl class="info__meta">{meta_s}</dl>
+      </div>
+      <p class="info__intro">{t_intro}</p>
+    </section>
+    <section class="credits">
+      <h2 class="label">Credits</h2>
+      <dl>{credits}</dl>
+    </section>
+    <section class="stills{scls}">{stills}</section>
+    <nav class="pager" aria-label="Andere projecten">
+      <a href="werk/{prev_id}.html" class="pager__link"><span class="label">← Vorige</span>{prev_t}</a>
+      <a href="werk/{next_id}.html" class="pager__link pager__link--next"><span class="label">Volgende →</span>{next_t}</a>
+    </nav>
+  </main>
+  <script src="data/projects.js?v={v}"></script>
+  <script src="js/site.js?v={site_v}"></script>
+  <script src="js/motion.js?v={motion_v}"></script>
+</body>
+</html>
+'''
+        f = out / (pid + '.html')
+        keep.add(f.name)
+        if not f.exists() or f.read_text('utf-8') != page:
+            f.write_text(page, 'utf-8')
+    for f in out.glob('*.html'):
+        if f.name not in keep:
+            f.unlink()
 
 
 def unique_id(base, site):
