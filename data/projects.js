@@ -17,6 +17,35 @@ window.SITE = {
   },
   "projects": [
     {
+      "id": "buchan-short-film",
+      "title": "Buchan - Short Film",
+      "type": "film",
+      "category": "Film",
+      "year": "2026",
+      "client": "Eigen werk",
+      "duration": "0:22",
+      "cover": "assets/img/stills/buchan-short-film-6.webp",
+      "preview": "assets/previews/buchan-short-film.mp4",
+      "video": "assets/video/buchan-short-film.mp4",
+      "vertical": false,
+      "hidden": false,
+      "intro": "",
+      "credits": [
+        [
+          "Concept, camera & montage",
+          "Loek Jorna"
+        ]
+      ],
+      "stills": [
+        "assets/img/stills/buchan-short-film-1.webp",
+        "assets/img/stills/buchan-short-film-2.webp",
+        "assets/img/stills/buchan-short-film-3.webp",
+        "assets/img/stills/buchan-short-film-4.webp",
+        "assets/img/stills/buchan-short-film-5.webp",
+        "assets/img/stills/buchan-short-film-6.webp"
+      ]
+    },
+    {
       "id": "niet-oke-is-ook-oke",
       "title": "NIET OKE IS OOK OKE",
       "type": "film",
