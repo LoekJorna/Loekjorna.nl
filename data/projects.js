@@ -17,12 +17,70 @@ window.SITE = {
   },
   "projects": [
     {
+      "id": "make-my-day-kerst-shoot",
+      "title": "Make My Day - Kerst Shoot",
+      "type": "film",
+      "category": "Film",
+      "year": "2026",
+      "client": "Make My Day",
+      "duration": "1:29",
+      "cover": "assets/img/stills/make-my-day-kerst-shoot-5.webp",
+      "preview": "assets/previews/make-my-day-kerst-shoot.mp4",
+      "video": "assets/video/make-my-day-kerst-shoot.mp4",
+      "vertical": false,
+      "hidden": false,
+      "intro": "",
+      "credits": [
+        [
+          "Concept, camera & montage",
+          "Loek Jorna"
+        ]
+      ],
+      "stills": [
+        "assets/img/stills/make-my-day-kerst-shoot-1.webp",
+        "assets/img/stills/make-my-day-kerst-shoot-2.webp",
+        "assets/img/stills/make-my-day-kerst-shoot-3.webp",
+        "assets/img/stills/make-my-day-kerst-shoot-4.webp",
+        "assets/img/stills/make-my-day-kerst-shoot-5.webp",
+        "assets/img/stills/make-my-day-kerst-shoot-6.webp"
+      ]
+    },
+    {
+      "id": "saints-antwerp-fashion-film",
+      "title": "Saints Antwerp - Fashion Film",
+      "type": "film",
+      "category": "Brand film",
+      "year": "2025",
+      "client": "Saints Antwerp",
+      "duration": "0:56",
+      "cover": "assets/img/stills/saints-antwerp-fashion-film-6.webp",
+      "preview": "assets/previews/saints-antwerp-fashion-film.mp4",
+      "video": "assets/video/saints-antwerp-fashion-film.mp4",
+      "vertical": false,
+      "hidden": false,
+      "intro": "",
+      "credits": [
+        [
+          "Concept, camera & montage",
+          "Loek Jorna"
+        ]
+      ],
+      "stills": [
+        "assets/img/stills/saints-antwerp-fashion-film-1.webp",
+        "assets/img/stills/saints-antwerp-fashion-film-2.webp",
+        "assets/img/stills/saints-antwerp-fashion-film-3.webp",
+        "assets/img/stills/saints-antwerp-fashion-film-4.webp",
+        "assets/img/stills/saints-antwerp-fashion-film-5.webp",
+        "assets/img/stills/saints-antwerp-fashion-film-6.webp"
+      ]
+    },
+    {
       "id": "buchan-short-film",
       "title": "Buchan - Short Film",
       "type": "film",
       "category": "Film",
       "year": "2026",
-      "client": "Eigen werk",
+      "client": "Buchan",
       "duration": "0:22",
       "cover": "assets/img/stills/buchan-short-film-6.webp",
       "preview": "assets/previews/buchan-short-film.mp4",
@@ -139,7 +197,7 @@ window.SITE = {
       "type": "film",
       "category": "Commercial",
       "year": "2024",
-      "client": "Skatewinkel",
+      "client": "Skate Store",
       "duration": "0:33",
       "cover": "assets/img/stills/skate-store-s11.webp",
       "preview": "assets/previews/skate-store.mp4",
