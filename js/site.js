@@ -41,7 +41,7 @@
     </header>`);
   document.body.insertAdjacentHTML('beforeend', `
     <footer class="foot">
-      <span>© ${new Date().getFullYear()} · Creative met een camera</span>
+      <span>© ${new Date().getFullYear()} · Creative director</span>
       <span class="foot__links">
         ${CONTACT.email ? `<a href="mailto:${esc(CONTACT.email)}">Email</a>` : ''}
         ${socialLinks('')}
@@ -370,20 +370,28 @@
       e.preventDefault();
       b.disabled = true; morph('sending'); status.textContent = 'Versturen…';
       let ok = false;
+      /* FormSubmit doet er soms ruim 45 seconden over: vertel dat, en stop na 90 seconden */
+      const ctrl = new AbortController();
+      const slow = setTimeout(() => { status.textContent = 'Je bericht is onderweg. Dit kan een minuutje duren, laat deze pagina even open.'; }, 5000);
+      const stop = setTimeout(() => ctrl.abort(), 90000);
       try {
         const res = await fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
-          method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f)
+          method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f), signal: ctrl.signal
         });
         /* FormSubmit geeft soms HTTP 200 terug terwijl er niets verstuurd is: kijk daarom ook naar "success" */
         const data = await res.json().catch(() => ({}));
         ok = res.ok && String(data.success) === 'true';
       } catch {}
+      clearTimeout(slow); clearTimeout(stop);
       if (ok) {
         f.reset(); morph('sent'); status.textContent = 'Verstuurd. Ik reageer meestal binnen een paar dagen.';
         setTimeout(() => { morph('idle'); b.disabled = false; }, 2800);
       } else {
         morph('error');
-        status.innerHTML = `Dat lukte niet. Mail me direct: <a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a>`;
+        /* Wat iemand al typte gaat mee in de mail, zodat niets opnieuw hoeft */
+        const d = new FormData(f);
+        const mail = `mailto:${CONTACT.email}?subject=${encodeURIComponent(d.get('onderwerp') || 'Bericht via loekjorna.nl')}&body=${encodeURIComponent(`${d.get('bericht') || ''}\n\n${d.get('naam') || ''}${d.get('bedrijf') ? `, ${d.get('bedrijf')}` : ''}`)}`;
+        status.innerHTML = `Ik kreeg geen bevestiging. Mail me direct: <a href="${esc(mail)}">${esc(CONTACT.email)}</a>`;
         setTimeout(() => { morph('idle'); b.disabled = false; }, 600);
       }
     });

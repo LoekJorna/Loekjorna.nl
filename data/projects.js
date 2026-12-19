@@ -2,9 +2,9 @@
    of in data/site.json. */
 window.SITE = {
   "hero": {
-    "label": "Brand films · Commercials · Korte films",
-    "title": "Creative met een camera.",
-    "sub": "Ik denk mee, bedenk en film. Van eerste idee tot laatste montage."
+    "label": "Loek Jorna · Creative director",
+    "title": "Ik maak je idee zichtbaar.",
+    "sub": "Voor merken en makers. Ik bedenk het concept, bouw het merk en maak de campagne. En als het moet, film ik het zelf."
   },
   "socials": {
     "youtube": "https://www.youtube.com/@Loekj2rna",
